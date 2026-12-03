@@ -64,6 +64,9 @@ Phần 1. Phụ trách bộ sinh mê cung, mô phỏng bước di chuyển và v
 
 ### Bằng chứng
 
+- [Mã bộ sinh mê cung, mô phỏng bước đi và verifier](lab/maze.py)
+- [Kiểm thử bộ sinh và ca thử lừa verifier](lab/test_maze.py)
+
 Chạy kiểm thử bộ sinh và verifier từ thư mục gốc repo.
 
 ```bash
