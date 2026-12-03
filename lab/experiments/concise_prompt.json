@@ -1,0 +1,492 @@
+{
+  "config": {
+    "backend": "ollama",
+    "model": "qwen3:4b-instruct",
+    "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "ollama_version": "0.40.19",
+    "seed": 20,
+    "size": 3,
+    "tasks": 6,
+    "attempts_per_task": 4,
+    "answer_format": "path_tag_normalized",
+    "prompt_template": "Find a shortest path from start {start} to goal {goal}.\nCoordinates are (row, column), zero-indexed from the top left.\nU subtracts 1 from the row. D adds 1 to the row.\nL subtracts 1 from the column. R adds 1 to the column.\n\nGrid, from top row to bottom row:\n{grid}\n\nS marks the start, G marks the goal. S, G, and dots are all passable.\nOnly # is a wall. Stay inside the grid. Each move enters one adjacent cell;\ndiagonal moves and jumping over cells are forbidden. Every move costs 1.\nFind a route with the fewest moves and check it against the grid internally.\nReturn ONLY one <path>...</path> pair containing the moves as one unbroken\nstring of uppercase U, D, L, and R. Do not explain, repeat the grid, or list\nalternative answers. Do not put spaces or punctuation inside the tags.",
+    "options": {
+      "num_ctx": 2048,
+      "num_predict": 1536,
+      "temperature": 0.7,
+      "top_p": 0.8
+    }
+  },
+  "summary": {
+    "tasks": 6,
+    "attempts": 24,
+    "pass": 0,
+    "fail": 24,
+    "retained": 0,
+    "pass_rate": 0.0,
+    "mixed_outcome_tasks": 0,
+    "failure_reasons": {
+      "out_of_bounds": 12,
+      "wall": 12
+    }
+  },
+  "passed": [],
+  "rejected": [
+    {
+      "task_id": 1,
+      "maze_seed": "14518270754726676095",
+      "attempt": 1,
+      "sample_seed": "1871908274",
+      "grid": [
+        ".S.",
+        "##G",
+        "#.."
+      ],
+      "raw_response": "<path>DR</path>",
+      "answer": "DR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wall",
+        "shortest_steps": 2,
+        "invalid_step": 1
+      }
+    },
+    {
+      "task_id": 1,
+      "maze_seed": "14518270754726676095",
+      "attempt": 2,
+      "sample_seed": "1682800271",
+      "grid": [
+        ".S.",
+        "##G",
+        "#.."
+      ],
+      "raw_response": "<path>DR</path>",
+      "answer": "DR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wall",
+        "shortest_steps": 2,
+        "invalid_step": 1
+      }
+    },
+    {
+      "task_id": 1,
+      "maze_seed": "14518270754726676095",
+      "attempt": 3,
+      "sample_seed": "648027352",
+      "grid": [
+        ".S.",
+        "##G",
+        "#.."
+      ],
+      "raw_response": "<path>DR</path>",
+      "answer": "DR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wall",
+        "shortest_steps": 2,
+        "invalid_step": 1
+      }
+    },
+    {
+      "task_id": 1,
+      "maze_seed": "14518270754726676095",
+      "attempt": 4,
+      "sample_seed": "1279128396",
+      "grid": [
+        ".S.",
+        "##G",
+        "#.."
+      ],
+      "raw_response": "<path>DR</path>",
+      "answer": "DR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wall",
+        "shortest_steps": 2,
+        "invalid_step": 1
+      }
+    },
+    {
+      "task_id": 2,
+      "maze_seed": "7932955138735449596",
+      "attempt": 1,
+      "sample_seed": "1580231115",
+      "grid": [
+        "...",
+        ".#.",
+        "S#G"
+      ],
+      "raw_response": "<path>DDRR</path>",
+      "answer": "DDRR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "out_of_bounds",
+        "shortest_steps": 6,
+        "invalid_step": 1
+      }
+    },
+    {
+      "task_id": 2,
+      "maze_seed": "7932955138735449596",
+      "attempt": 2,
+      "sample_seed": "1515651403",
+      "grid": [
+        "...",
+        ".#.",
+        "S#G"
+      ],
+      "raw_response": "<path>DDRR</path>",
+      "answer": "DDRR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "out_of_bounds",
+        "shortest_steps": 6,
+        "invalid_step": 1
+      }
+    },
+    {
+      "task_id": 2,
+      "maze_seed": "7932955138735449596",
+      "attempt": 3,
+      "sample_seed": "1951676445",
+      "grid": [
+        "...",
+        ".#.",
+        "S#G"
+      ],
+      "raw_response": "<path>DDRR</path>",
+      "answer": "DDRR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "out_of_bounds",
+        "shortest_steps": 6,
+        "invalid_step": 1
+      }
+    },
+    {
+      "task_id": 2,
+      "maze_seed": "7932955138735449596",
+      "attempt": 4,
+      "sample_seed": "1543002299",
+      "grid": [
+        "...",
+        ".#.",
+        "S#G"
+      ],
+      "raw_response": "<path>DDRR</path>",
+      "answer": "DDRR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "out_of_bounds",
+        "shortest_steps": 6,
+        "invalid_step": 1
+      }
+    },
+    {
+      "task_id": 3,
+      "maze_seed": "2815593071084396631",
+      "attempt": 1,
+      "sample_seed": "1482587567",
+      "grid": [
+        ".#.",
+        "...",
+        "S.G"
+      ],
+      "raw_response": "<path>DDRR</path>",
+      "answer": "DDRR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "out_of_bounds",
+        "shortest_steps": 2,
+        "invalid_step": 1
+      }
+    },
+    {
+      "task_id": 3,
+      "maze_seed": "2815593071084396631",
+      "attempt": 2,
+      "sample_seed": "745325782",
+      "grid": [
+        ".#.",
+        "...",
+        "S.G"
+      ],
+      "raw_response": "<path>DDRR</path>",
+      "answer": "DDRR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "out_of_bounds",
+        "shortest_steps": 2,
+        "invalid_step": 1
+      }
+    },
+    {
+      "task_id": 3,
+      "maze_seed": "2815593071084396631",
+      "attempt": 3,
+      "sample_seed": "1703747594",
+      "grid": [
+        ".#.",
+        "...",
+        "S.G"
+      ],
+      "raw_response": "<path>DDRR</path>",
+      "answer": "DDRR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "out_of_bounds",
+        "shortest_steps": 2,
+        "invalid_step": 1
+      }
+    },
+    {
+      "task_id": 3,
+      "maze_seed": "2815593071084396631",
+      "attempt": 4,
+      "sample_seed": "20693088",
+      "grid": [
+        ".#.",
+        "...",
+        "S.G"
+      ],
+      "raw_response": "<path>DDRR</path>",
+      "answer": "DDRR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "out_of_bounds",
+        "shortest_steps": 2,
+        "invalid_step": 1
+      }
+    },
+    {
+      "task_id": 4,
+      "maze_seed": "1907637773816345716",
+      "attempt": 1,
+      "sample_seed": "913469635",
+      "grid": [
+        "...",
+        "G##",
+        "..S"
+      ],
+      "raw_response": "<path>ULDLR</path>",
+      "answer": "ULDLR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wall",
+        "shortest_steps": 3,
+        "invalid_step": 1
+      }
+    },
+    {
+      "task_id": 4,
+      "maze_seed": "1907637773816345716",
+      "attempt": 2,
+      "sample_seed": "1816018826",
+      "grid": [
+        "...",
+        "G##",
+        "..S"
+      ],
+      "raw_response": "<path>ULDLR</path>",
+      "answer": "ULDLR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wall",
+        "shortest_steps": 3,
+        "invalid_step": 1
+      }
+    },
+    {
+      "task_id": 4,
+      "maze_seed": "1907637773816345716",
+      "attempt": 3,
+      "sample_seed": "1404947370",
+      "grid": [
+        "...",
+        "G##",
+        "..S"
+      ],
+      "raw_response": "<path>ULDR</path>",
+      "answer": "ULDR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wall",
+        "shortest_steps": 3,
+        "invalid_step": 1
+      }
+    },
+    {
+      "task_id": 4,
+      "maze_seed": "1907637773816345716",
+      "attempt": 4,
+      "sample_seed": "2133359072",
+      "grid": [
+        "...",
+        "G##",
+        "..S"
+      ],
+      "raw_response": "<path>ULDR</path>",
+      "answer": "ULDR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wall",
+        "shortest_steps": 3,
+        "invalid_step": 1
+      }
+    },
+    {
+      "task_id": 5,
+      "maze_seed": "11027321784737913472",
+      "attempt": 1,
+      "sample_seed": "218620009",
+      "grid": [
+        "G..",
+        "...",
+        ".#S"
+      ],
+      "raw_response": "<path>ULLDR</path>",
+      "answer": "ULLDR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wall",
+        "shortest_steps": 4,
+        "invalid_step": 5
+      }
+    },
+    {
+      "task_id": 5,
+      "maze_seed": "11027321784737913472",
+      "attempt": 2,
+      "sample_seed": "2062522109",
+      "grid": [
+        "G..",
+        "...",
+        ".#S"
+      ],
+      "raw_response": "<path>ULLDR</path>",
+      "answer": "ULLDR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wall",
+        "shortest_steps": 4,
+        "invalid_step": 5
+      }
+    },
+    {
+      "task_id": 5,
+      "maze_seed": "11027321784737913472",
+      "attempt": 3,
+      "sample_seed": "1588527347",
+      "grid": [
+        "G..",
+        "...",
+        ".#S"
+      ],
+      "raw_response": "<path>ULLDR</path>",
+      "answer": "ULLDR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wall",
+        "shortest_steps": 4,
+        "invalid_step": 5
+      }
+    },
+    {
+      "task_id": 5,
+      "maze_seed": "11027321784737913472",
+      "attempt": 4,
+      "sample_seed": "1739776329",
+      "grid": [
+        "G..",
+        "...",
+        ".#S"
+      ],
+      "raw_response": "<path>ULLDR</path>",
+      "answer": "ULLDR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wall",
+        "shortest_steps": 4,
+        "invalid_step": 5
+      }
+    },
+    {
+      "task_id": 6,
+      "maze_seed": "10248275249040313130",
+      "attempt": 1,
+      "sample_seed": "1799712067",
+      "grid": [
+        "G..",
+        "...",
+        "S.."
+      ],
+      "raw_response": "<path>ULLDR</path>",
+      "answer": "ULLDR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "out_of_bounds",
+        "shortest_steps": 2,
+        "invalid_step": 2
+      }
+    },
+    {
+      "task_id": 6,
+      "maze_seed": "10248275249040313130",
+      "attempt": 2,
+      "sample_seed": "1422278459",
+      "grid": [
+        "G..",
+        "...",
+        "S.."
+      ],
+      "raw_response": "<path>ULDR</path>",
+      "answer": "ULDR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "out_of_bounds",
+        "shortest_steps": 2,
+        "invalid_step": 2
+      }
+    },
+    {
+      "task_id": 6,
+      "maze_seed": "10248275249040313130",
+      "attempt": 3,
+      "sample_seed": "1355316112",
+      "grid": [
+        "G..",
+        "...",
+        "S.."
+      ],
+      "raw_response": "<path>ULLDR</path>",
+      "answer": "ULLDR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "out_of_bounds",
+        "shortest_steps": 2,
+        "invalid_step": 2
+      }
+    },
+    {
+      "task_id": 6,
+      "maze_seed": "10248275249040313130",
+      "attempt": 4,
+      "sample_seed": "1694236303",
+      "grid": [
+        "G..",
+        "...",
+        "S.."
+      ],
+      "raw_response": "<path>ULLDR</path>",
+      "answer": "ULLDR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "out_of_bounds",
+        "shortest_steps": 2,
+        "invalid_step": 2
+      }
+    }
+  ]
+}

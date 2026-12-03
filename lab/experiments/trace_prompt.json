@@ -1,0 +1,494 @@
+{
+  "config": {
+    "backend": "ollama",
+    "model": "qwen3:4b-instruct",
+    "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "ollama_version": "0.40.19",
+    "seed": 20,
+    "size": 3,
+    "tasks": 6,
+    "attempts_per_task": 4,
+    "answer_format": "path_tag_normalized",
+    "prompt_template": "Find a shortest path from start {start} to goal {goal}.\nCoordinates are (row, column), zero-indexed from the top left.\nU subtracts 1 from the row. D adds 1 to the row.\nL subtracts 1 from the column. R adds 1 to the column.\n\nGrid, from top row to bottom row:\n{grid}\n\nS marks the start, G marks the goal. S, G, and dots are all passable.\nOnly # is a wall. Stay inside the grid. Each move enters one adjacent cell;\ndiagonal moves and jumping over cells are forbidden. Every move costs 1.\nBriefly work through the route before answering, using at most 120 words.\nTrace the coordinates after each move and check that no cell is a wall.\nChoose a route with the fewest moves. Do not repeat or reinterpret the grid.\nEnd with exactly one <path>...</path> pair containing the moves as one\nunbroken string of uppercase U, D, L, and R. Do not list alternative answers\nor put spaces or punctuation inside the tags.",
+    "options": {
+      "num_ctx": 2048,
+      "num_predict": 1536,
+      "temperature": 0.7,
+      "top_p": 0.8
+    }
+  },
+  "summary": {
+    "tasks": 6,
+    "attempts": 24,
+    "pass": 9,
+    "fail": 15,
+    "retained": 9,
+    "pass_rate": 0.375,
+    "mixed_outcome_tasks": 3,
+    "failure_reasons": {
+      "invalid_format": 6,
+      "out_of_bounds": 1,
+      "wall": 8
+    }
+  },
+  "passed": [
+    {
+      "task_id": 1,
+      "maze_seed": "14518270754726676095",
+      "attempt": 3,
+      "sample_seed": "648027352",
+      "grid": [
+        ".S.",
+        "##G",
+        "#.."
+      ],
+      "raw_response": "Start at (0,1).  \nMove R to (0,2) — passable.  \nMove D to (1,2) — goal.  \n(1,2) is G, valid.  \nNo walls crossed.  \nPath: R D  \n<path>RD</path>",
+      "answer": "RD",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 3,
+      "maze_seed": "2815593071084396631",
+      "attempt": 2,
+      "sample_seed": "745325782",
+      "grid": [
+        ".#.",
+        "...",
+        "S.G"
+      ],
+      "raw_response": "Start at (2,0). Goal is (2,2).  \n(2,0) → (2,1) → (2,2): right twice.  \nAll cells in row 2 are passable; no wall.  \nNo diagonal or out-of-grid moves.  \nPath: R, R.  \n<path>RR</path>",
+      "answer": "RR",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 3,
+      "maze_seed": "2815593071084396631",
+      "attempt": 4,
+      "sample_seed": "20693088",
+      "grid": [
+        ".#.",
+        "...",
+        "S.G"
+      ],
+      "raw_response": "Start at (2,0). Goal is (2,2).  \n(2,0) → (2,1) → (2,2): right twice.  \nAll cells are passable. No walls.  \nNo diagonal moves. All moves are valid.  \nTotal moves: 2.  \nNo need to go up or down.  \n<path>RR</path>",
+      "answer": "RR",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 5,
+      "maze_seed": "11027321784737913472",
+      "attempt": 2,
+      "sample_seed": "2062522109",
+      "grid": [
+        "G..",
+        "...",
+        ".#S"
+      ],
+      "raw_response": "Start at (2,2). Goal is (0,0).  \n(2,2) → (1,2) → (1,1) → (0,1) → (0,0).  \nCheck: (2,2): S, valid. (1,2): dot, valid. (1,1): dot, valid. (0,1): dot, valid. (0,0): G, valid.  \nNo wall, all moves legal.  \nPath: U, L, U, L.  \nBut (1,1) to (0,1) is U, then (0,1) to (0,0) is L.  \nSo: U, L, U, L.  \nWait: (2,2) → (1,2) = U → (1,1) = L → (0,0)? No, (0,1) is needed.  \n(1,1) → (0,1) = U → (0,0) = L.  \nSo moves: U, L, U, L.  \nCoordinates: (2,2) → (1,2) → (1,1) → (0,1) → (0,0).  \nAll valid.  \n<path>ULUL</path>",
+      "answer": "ULUL",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 4,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 5,
+      "maze_seed": "11027321784737913472",
+      "attempt": 4,
+      "sample_seed": "1739776329",
+      "grid": [
+        "G..",
+        "...",
+        ".#S"
+      ],
+      "raw_response": "Start at (2,2). Goal is (0,0).  \nFrom (2,2): Move U to (1,2), then U to (0,2). Then L to (0,1), then L to (0,0).  \nCheck cells: (1,2)=., (0,2)=., (0,1)=., (0,0)=G. All passable.  \nNo walls. Path: UU LL → but wait, from (0,2) to (0,1) to (0,0) is L,L.  \nSo moves: U, U, L, L.  \nAll within grid.  \n<path>UULL</path>",
+      "answer": "UULL",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 4,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 6,
+      "maze_seed": "10248275249040313130",
+      "attempt": 1,
+      "sample_seed": "1799712067",
+      "grid": [
+        "G..",
+        "...",
+        "S.."
+      ],
+      "raw_response": "Start at (2,0). Goal is (0,0).  \nFrom (2,0), move U to (1,0).  \nU to (0,0) — goal reached.  \nNo walls, all cells passable.  \nPath: UU  \n<path>UU</path>",
+      "answer": "UU",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 6,
+      "maze_seed": "10248275249040313130",
+      "attempt": 2,
+      "sample_seed": "1422278459",
+      "grid": [
+        "G..",
+        "...",
+        "S.."
+      ],
+      "raw_response": "Start at (2,0). Goal is (0,0).  \nFrom (2,0): Move U to (1,0).  \nU to (0,0) — goal reached.  \nNo walls, all cells passable.  \nPath: U, U.  \nEach move valid, no diagonals, no repeats.  \n\n<path>UU</path>",
+      "answer": "UU",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 6,
+      "maze_seed": "10248275249040313130",
+      "attempt": 3,
+      "sample_seed": "1355316112",
+      "grid": [
+        "G..",
+        "...",
+        "S.."
+      ],
+      "raw_response": "Start at (2,0). Goal is (0,0).  \nFrom (2,0), move U to (1,0).  \nThen U to (0,0) — goal reached.  \nNo walls, all cells valid.  \nPath: UU  \n<path>UU</path>",
+      "answer": "UU",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 6,
+      "maze_seed": "10248275249040313130",
+      "attempt": 4,
+      "sample_seed": "1694236303",
+      "grid": [
+        "G..",
+        "...",
+        "S.."
+      ],
+      "raw_response": "Start at (2,0). Goal is (0,0).  \nFrom (2,0): move U to (1,0), U to (0,0).  \n(0,0) is goal.  \nNo walls, all cells passable.  \nPath: U, U.  \n\n<path>UU</path>",
+      "answer": "UU",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "task_id": 1,
+      "maze_seed": "14518270754726676095",
+      "attempt": 1,
+      "sample_seed": "1871908274",
+      "grid": [
+        ".S.",
+        "##G",
+        "#.."
+      ],
+      "raw_response": "Start at (0,1).  \nMove R to (0,2) — passable.  \nMove D to (1,2) — goal.  \n(1,2) is G.  \nPath: R D  \nCheck: (0,1) → (0,2) → (1,2).  \nNo walls, within bounds.  \n<path>RDR</path>  \nWait — (0,2) is a dot, (1,2) is G.  \nBut from (0,1) to (0,2): R.  \nThen (0,2) to (1,2): D.  \nSo moves: R, D → \"RD\"  \n<path>RD</path>",
+      "answer": "Start at (0,1).  \nMove R to (0,2) — passable.  \nMove D to (1,2) — goal.  \n(1,2) is G.  \nPath: R D  \nCheck: (0,1) → (0,2) → (1,2).  \nNo walls, within bounds.  \n<path>RDR</path>  \nWait — (0,2) is a dot, (1,2) is G.  \nBut from (0,1) to (0,2): R.  \nThen (0,2) to (1,2): D.  \nSo moves: R, D → \"RD\"  \n<path>RD</path>",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "invalid_format",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 1,
+      "maze_seed": "14518270754726676095",
+      "attempt": 2,
+      "sample_seed": "1682800271",
+      "grid": [
+        ".S.",
+        "##G",
+        "#.."
+      ],
+      "raw_response": "Start at (0,1).  \nMove R to (0,2) — passable (dot).  \nMove D to (1,2) — goal (G).  \nNo walls crossed.  \nPath: RDR? Wait — (0,1) → (0,2) → (1,2).  \n(1,2) is goal.  \nOnly moves: R then D.  \n(0,1) → (0,2) → (1,2).  \nAll valid.  \n<path>RDR</path> — no, D from (0,2)? (1,2) is below (0,2).  \n(0,1) → R → (0,2) → D → (1,2).  \nYes.  \nMoves: R, D.  \n<path>RD</path>",
+      "answer": "Start at (0,1).  \nMove R to (0,2) — passable (dot).  \nMove D to (1,2) — goal (G).  \nNo walls crossed.  \nPath: RDR? Wait — (0,1) → (0,2) → (1,2).  \n(1,2) is goal.  \nOnly moves: R then D.  \n(0,1) → (0,2) → (1,2).  \nAll valid.  \n<path>RDR</path> — no, D from (0,2)? (1,2) is below (0,2).  \n(0,1) → R → (0,2) → D → (1,2).  \nYes.  \nMoves: R, D.  \n<path>RD</path>",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "invalid_format",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 1,
+      "maze_seed": "14518270754726676095",
+      "attempt": 4,
+      "sample_seed": "1279128396",
+      "grid": [
+        ".S.",
+        "##G",
+        "#.."
+      ],
+      "raw_response": "Start at (0,1).  \nMove R to (0,2) — passable.  \nMove D to (1,2) — goal.  \n(1,2) is G.  \nNo walls encountered.  \nPath: R, D.  \n\n<path>RDU</path>  \nWait — (1,2) is goal, reached in R then D.  \nFrom (0,1) → (0,2) → (1,2).  \nThat’s R then D.  \nNo U or L needed.  \n\n<path>RD</path>",
+      "answer": "Start at (0,1).  \nMove R to (0,2) — passable.  \nMove D to (1,2) — goal.  \n(1,2) is G.  \nNo walls encountered.  \nPath: R, D.  \n\n<path>RDU</path>  \nWait — (1,2) is goal, reached in R then D.  \nFrom (0,1) → (0,2) → (1,2).  \nThat’s R then D.  \nNo U or L needed.  \n\n<path>RD</path>",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "invalid_format",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 2,
+      "maze_seed": "7932955138735449596",
+      "attempt": 1,
+      "sample_seed": "1580231115",
+      "grid": [
+        "...",
+        ".#.",
+        "S#G"
+      ],
+      "raw_response": "Start at (2,0). Goal is (2,2).  \nGrid:  \nRow 0: ...  \nRow 1: . # .  \nRow 2: S # G  \n\n(2,0) is start. (2,1) is wall. Cannot go right.  \nMust go up to (1,0), then right to (1,1) — blocked by #.  \nOnly path: (2,0) → (1,0) → (0,0) → (0,1) → (0,2) → (1,2) → (2,2).  \nAll cells are passable.  \nMoves: U, U, R, R, D, D.  \nTotal: 6 moves.  \n\n<path>UUDRRD</path>",
+      "answer": "UUDRRD",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wall",
+        "shortest_steps": 6,
+        "invalid_step": 4
+      }
+    },
+    {
+      "task_id": 2,
+      "maze_seed": "7932955138735449596",
+      "attempt": 2,
+      "sample_seed": "1515651403",
+      "grid": [
+        "...",
+        ".#.",
+        "S#G"
+      ],
+      "raw_response": "Start at (2,0). Goal is (2,2).  \nGrid:  \nRow 0: ...  \nRow 1: . # .  \nRow 2: S # G  \n\n(2,0) is start. (2,1) is wall (#), cannot go right.  \nMust go up to (1,0), then right to (1,1) — blocked by wall.  \nOnly path: (2,0) → (1,0) → (0,0) → (0,1) → (0,2) → (1,2) → (2,2).  \nAll cells are passable.  \nMoves: U, U, R, R, D, D.  \nTotal: 6 moves.  \n\n<path>UUDRRD</path>",
+      "answer": "UUDRRD",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wall",
+        "shortest_steps": 6,
+        "invalid_step": 4
+      }
+    },
+    {
+      "task_id": 2,
+      "maze_seed": "7932955138735449596",
+      "attempt": 3,
+      "sample_seed": "1951676445",
+      "grid": [
+        "...",
+        ".#.",
+        "S#G"
+      ],
+      "raw_response": "Start at (2,0). Goal is (2,2).  \nRow 2 is the bottom row: \"S#G\" → (2,0)=S, (2,1)=#, (2,2)=G.  \n(2,1) is a wall, so cannot go right from (2,0).  \nMust go up from (2,0) to (1,0).  \n(1,0) is '.' → valid.  \nFrom (1,0), can go right to (1,1) → '.' → valid.  \nThen down to (2,1)? (2,1) is wall → invalid.  \nSo instead: from (1,0) go up to (0,0)? (0,0) is '.' → valid.  \nThen right to (0,1) → '.' → valid.  \nThen down to (1,1) → valid.  \nThen right to (1,2) → '.' → valid.  \nThen down to (2,2) → goal.  \n\nMoves: U, U, R, R, D, D  \nBut let's check:  \n(2,0) → U → (1,0) → U → (0,0) → R → (0,1) → R → (0,2) → D → (1,2) → D → (2,2)  \nThat’s 6 moves.  \nCan we do better?  \n(2,0) → U → (1,0) → R → (1,1) → R → (1,2) → D → (2,2)  \nThat’s: U, R, R, D → 4 moves.  \n(1,2) to (2,2) is D → valid.  \n(1,2) is '.' → yes.  \nPath: (2,0) → (1,0) → (1,1) → (1,2) → (2,2)  \nMoves: U, R, R, D  \nAll valid, no walls.  \nTotal moves: 4.  \n<path>URRD</path>",
+      "answer": "URRD",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wall",
+        "shortest_steps": 6,
+        "invalid_step": 2
+      }
+    },
+    {
+      "task_id": 2,
+      "maze_seed": "7932955138735449596",
+      "attempt": 4,
+      "sample_seed": "1543002299",
+      "grid": [
+        "...",
+        ".#.",
+        "S#G"
+      ],
+      "raw_response": "Start at (2,0). Goal is (2,2).  \nRow 2 is the bottom row.  \nGrid:  \nRow 0: ...  \nRow 1: . # .  \nRow 2: S # G  \n\n(2,0) is S. (2,1) is # — wall. Cannot go right from (2,0).  \nMust go up to (1,0). (1,0) is '.' — passable.  \nFrom (1,0), can go to (1,1)? (1,1) is '#' — wall.  \nOnly move is to (0,0). Then (0,1)? (0,0) to (0,1) is '.' — valid.  \n(0,1) to (0,2)? '.' — valid.  \n(0,2) down to (1,2)? (1,2) is '.' — valid.  \n(1,2) down to (2,2)? G — valid.  \n\nPath: (2,0) → (1,0) → (0,0) → (0,1) → (0,2) → (1,2) → (2,2)  \nMoves: U, U, R, R, D, D  \n<path>UUDRDR</path>",
+      "answer": "UUDRDR",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wall",
+        "shortest_steps": 6,
+        "invalid_step": 4
+      }
+    },
+    {
+      "task_id": 3,
+      "maze_seed": "2815593071084396631",
+      "attempt": 1,
+      "sample_seed": "1482587567",
+      "grid": [
+        ".#.",
+        "...",
+        "S.G"
+      ],
+      "raw_response": "Start at (2,0). Goal is (2,2).  \n(2,0) → (2,1) → (2,2): right twice.  \nRow 2 is the bottom row. Grid row 2: \"S.G\" → S at (2,0), G at (2,2).  \nNo walls in row 2. All cells passable.  \nPath: R, R.  \n<path>RRR</path>  \nWait — only two moves needed: from (2,0) to (2,2) via (2,1).  \nOnly two R moves.  \nCorrect path: R, R.  \n<path>RR</path>",
+      "answer": "Start at (2,0). Goal is (2,2).  \n(2,0) → (2,1) → (2,2): right twice.  \nRow 2 is the bottom row. Grid row 2: \"S.G\" → S at (2,0), G at (2,2).  \nNo walls in row 2. All cells passable.  \nPath: R, R.  \n<path>RRR</path>  \nWait — only two moves needed: from (2,0) to (2,2) via (2,1).  \nOnly two R moves.  \nCorrect path: R, R.  \n<path>RR</path>",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "invalid_format",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 3,
+      "maze_seed": "2815593071084396631",
+      "attempt": 3,
+      "sample_seed": "1703747594",
+      "grid": [
+        ".#.",
+        "...",
+        "S.G"
+      ],
+      "raw_response": "Start at (2,0). Goal is (2,2).  \nFrom (2,0), move R to (2,1).  \nThen R to (2,2).  \nAll cells are passable; no walls.  \nPath: R, R.  \nNo detours needed.  \n<path>RRR</path>  \n\nWait — (2,0) to (2,1) is R, (2,1) to (2,2) is R → two R moves.  \nSo path is R, R.  \nBut goal is (2,2), so only two moves.  \nCorrect path: RR.  \n\n<path>RR</path>",
+      "answer": "Start at (2,0). Goal is (2,2).  \nFrom (2,0), move R to (2,1).  \nThen R to (2,2).  \nAll cells are passable; no walls.  \nPath: R, R.  \nNo detours needed.  \n<path>RRR</path>  \n\nWait — (2,0) to (2,1) is R, (2,1) to (2,2) is R → two R moves.  \nSo path is R, R.  \nBut goal is (2,2), so only two moves.  \nCorrect path: RR.  \n\n<path>RR</path>",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "invalid_format",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 4,
+      "maze_seed": "1907637773816345716",
+      "attempt": 1,
+      "sample_seed": "913469635",
+      "grid": [
+        "...",
+        "G##",
+        "..S"
+      ],
+      "raw_response": "Start at (2,2). Goal is (1,0).  \n(2,2) → U to (1,2) → L to (1,1) → L to (1,0).  \nCheck: (1,2), (1,1), (1,0) are all passable (no #).  \nNo walls, all moves valid.  \nTotal moves: 3.  \nNo shorter path possible due to grid layout.  \n\n<path>UULL</path>",
+      "answer": "UULL",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wall",
+        "shortest_steps": 3,
+        "invalid_step": 1
+      }
+    },
+    {
+      "task_id": 4,
+      "maze_seed": "1907637773816345716",
+      "attempt": 2,
+      "sample_seed": "1816018826",
+      "grid": [
+        "...",
+        "G##",
+        "..S"
+      ],
+      "raw_response": "Start at (2,2). Goal is (1,0).  \nFrom (2,2): move U to (1,2). Then L to (1,1). Then L to (1,0).  \nCheck: (2,2) → (1,2) → (1,1) → (1,0).  \nAll cells are passable. No walls.  \nNo diagonals or jumps.  \nTotal moves: 3.  \n<path>UULL</path>",
+      "answer": "UULL",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wall",
+        "shortest_steps": 3,
+        "invalid_step": 1
+      }
+    },
+    {
+      "task_id": 4,
+      "maze_seed": "1907637773816345716",
+      "attempt": 3,
+      "sample_seed": "1404947370",
+      "grid": [
+        "...",
+        "G##",
+        "..S"
+      ],
+      "raw_response": "Start at (2,2). Goal is (1,0).  \nFrom (2,2): Move U to (1,2).  \nFrom (1,2): Move L to (1,1).  \nFrom (1,1): Move L to (1,0) — goal.  \nPath: U, L, L.  \nCheck: (2,2) → (1,2) → (1,1) → (1,0). All valid, no walls.  \nNo shorter path possible.  \n<path>ULL</path>",
+      "answer": "ULL",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wall",
+        "shortest_steps": 3,
+        "invalid_step": 1
+      }
+    },
+    {
+      "task_id": 4,
+      "maze_seed": "1907637773816345716",
+      "attempt": 4,
+      "sample_seed": "2133359072",
+      "grid": [
+        "...",
+        "G##",
+        "..S"
+      ],
+      "raw_response": "Start at (2,2). Goal is (1,0).  \n(2,2) → (2,1) → (2,0) → (1,0).  \n(2,2) to (2,1): L  \n(2,1) to (2,0): L  \n(2,0) to (1,0): U  \nAll cells are passable. No walls.  \nTotal moves: 3.  \n<path>LUL</path>",
+      "answer": "LUL",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wall",
+        "shortest_steps": 3,
+        "invalid_step": 2
+      }
+    },
+    {
+      "task_id": 5,
+      "maze_seed": "11027321784737913472",
+      "attempt": 1,
+      "sample_seed": "218620009",
+      "grid": [
+        "G..",
+        "...",
+        ".#S"
+      ],
+      "raw_response": "Start at (2,2). Goal is (0,0).  \nFrom (2,2): Move U to (1,2) — valid.  \nU to (0,2) — valid.  \nL to (0,1), L to (0,0) — goal.  \nPath: U, U, L, L.  \nAll cells are passable; no walls.  \nNo diagonals or jumps.  \nTotal moves: 4.  \n<path>UU LL</path>  \nWait — must be uppercase, no spaces.  \nCorrect: UULL  \n\nBut (0,0) is goal — path from (2,2) to (0,0):  \n(2,2) → (1,2) → (0,2) → (0,1) → (0,0)  \nMoves: U, U, L, L → UULL  \n\nFinal:  \n<path>UULL</path>",
+      "answer": "Start at (2,2). Goal is (0,0).  \nFrom (2,2): Move U to (1,2) — valid.  \nU to (0,2) — valid.  \nL to (0,1), L to (0,0) — goal.  \nPath: U, U, L, L.  \nAll cells are passable; no walls.  \nNo diagonals or jumps.  \nTotal moves: 4.  \n<path>UU LL</path>  \nWait — must be uppercase, no spaces.  \nCorrect: UULL  \n\nBut (0,0) is goal — path from (2,2) to (0,0):  \n(2,2) → (1,2) → (0,2) → (0,1) → (0,0)  \nMoves: U, U, L, L → UULL  \n\nFinal:  \n<path>UULL</path>",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "invalid_format",
+        "shortest_steps": 4,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 5,
+      "maze_seed": "11027321784737913472",
+      "attempt": 3,
+      "sample_seed": "1588527347",
+      "grid": [
+        "G..",
+        "...",
+        ".#S"
+      ],
+      "raw_response": "Start at (2,2). Goal is (0,0).  \nFrom (2,2): move U to (1,2), then U to (0,2). Then L to (0,1), then L to (0,0).  \nCheck: (2,2) → (1,2) → (0,2) → (0,1) → (0,0).  \nAll cells are passable; no wall (#) encountered.  \nEach move is valid, adjacent, and within bounds.  \nTotal moves: 4.  \nNo shorter path possible due to grid layout.  \n\n<path>UUULL</path>",
+      "answer": "UUULL",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "out_of_bounds",
+        "shortest_steps": 4,
+        "invalid_step": 3
+      }
+    }
+  ]
+}

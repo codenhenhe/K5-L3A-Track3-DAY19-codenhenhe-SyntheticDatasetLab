@@ -1,0 +1,493 @@
+{
+  "config": {
+    "backend": "ollama",
+    "model": "qwen3:4b-instruct",
+    "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "ollama_version": "0.40.19",
+    "seed": 20,
+    "size": 3,
+    "tasks": 6,
+    "attempts_per_task": 4,
+    "answer_format": "path_tag_normalized",
+    "prompt_template": "Find a shortest path from start {start} to goal {goal}.\nCoordinates are (row, column), zero-indexed from the top left.\nU subtracts 1 from the row. D adds 1 to the row.\nL subtracts 1 from the column. R adds 1 to the column.\n\nGrid, from top row to bottom row:\n{grid}\n\nA dot is open and # is a wall. Stay inside the grid and avoid every wall.\nKeep any reasoning brief. Check that the moves reach the goal by a shortest route.\nEnd with one path enclosed in <path> and </path> tags. Inside the tags, write\nonly one unbroken string of uppercase U, D, L, and R moves.",
+    "options": {
+      "num_ctx": 2048,
+      "num_predict": 1536,
+      "temperature": 0.7,
+      "top_p": 0.8
+    }
+  },
+  "summary": {
+    "tasks": 6,
+    "attempts": 24,
+    "pass": 19,
+    "fail": 5,
+    "retained": 19,
+    "pass_rate": 0.7916666666666666,
+    "mixed_outcome_tasks": 4,
+    "failure_reasons": {
+      "invalid_format": 4,
+      "wrong_destination": 1
+    }
+  },
+  "passed": [
+    {
+      "task_id": 1,
+      "maze_seed": "14518270754726676095",
+      "attempt": 1,
+      "sample_seed": "1871908274",
+      "grid": [
+        ".S.",
+        "##G",
+        "#.."
+      ],
+      "raw_response": "Start: (0, 1)  \nGoal: (1, 2)\n\nGrid:\nRow 0: . . S  \nRow 1: # # G  \nRow 2: # . .\n\nCoordinates: (row, column)\n\nStep-by-step:\n\n- (0,1) is a dot → valid\n- From (0,1), can go:\n  - U: (−1,1) → invalid (out of bounds)\n  - D: (1,1) → wall (#) → invalid\n  - L: (0,0) → dot → valid\n  - R: (0,2) → S → is a goal? But goal is (1,2), not (0,2)\n\nWait: the grid is:\n\nRow 0: . . S → so (0,0)=., (0,1)=., (0,2)=S  \nRow 1: # # G → (1,0)=#, (1,1)=#, (1,2)=G  \nRow -2: # . . → (2,0)=#, (2,1)=., (2,2)=.\n\nSo goal is (1,2) = G → valid.\n\nNow from (0,1):\n\n- D → (1,1) = # → wall → blocked\n- R → (0,2) = S → is a \"S\", which is a cell, but is it open? The grid says: . is open, # is wall. S is not specified.\n\nWait — the grid says:  \n\".S.\" → so (0,0)=., (0,1)=S, (0,2)=.?\n\nBut the string is \".S.\" → so:\n- (0,0) = .\n- (0,1) = S\n- (0,2) = .\n\nBut the start is at (0,1). So is S a wall or a special cell?\n\nThe problem says: \"A dot is open and # is a wall.\"  \nIt does not say what S is.\n\nBut in the grid: \".S.\" — likely S is a special point, perhaps a goal or a passable cell?\n\nBut goal is at (1,2), not (0,1).\n\nWait — the start is (0,1), which is labeled S in the grid.\n\nSo S is not a wall — probably it's just a marker for start, and is open.\n\nSo (0,1) = start = open.\n\nNow, from (0,1):\n\n- U: (−1,1) → invalid\n- D: (1,1) → # → wall → invalid\n- L: (0,0) → . → valid\n- R: (0,2) → . → valid\n\nSo can go to (0,0) or (0,2)\n\nNow goal is (1,2)\n\nCan we reach (1,2)?\n\nFrom (0,2): can go D to (1,2) → which is G → goal → valid?\n\nIs G open? The problem says only . is open, # is wall. What about G?\n\nG is the goal — probably it's not a wall — it's just the destination.\n\nSo we can reach (1,2) from (0,2) via D.\n\nSo path:\n\n(0,1) → R → (0,2) → D → (1,2)\n\nMoves: R, D\n\nIs there a shorter path?\n\nLength: 2 moves.\n\nAny other path?\n\n(0,1) → L → (0,0) → then?\n\nFrom (0,0): can go D → (1,0) → # → wall → invalid  \nCan go R → (0,1) → back → loop\n\nSo no path from (0,0) to (1,2)\n\nSo only viable path: (0,1) → R → (0,2) → D → (1,2)\n\nTotal moves: R, D → \"RD\"\n\nCheck if valid:\n\n- (0,1): start → valid\n- R → (0,2): dot → valid\n- D → (1,2): goal → valid\n\nNo walls, stays in bounds.\n\nIs there a shorter path? Only 2 moves — any 1-move path? No — from (0,1), D is wall, U and L go out of bounds or to walls.\n\nSo shortest path is 2 moves: R, D\n\n<path>RD</path>",
+      "answer": "RD",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 1,
+      "maze_seed": "14518270754726676095",
+      "attempt": 3,
+      "sample_seed": "648027352",
+      "grid": [
+        ".S.",
+        "##G",
+        "#.."
+      ],
+      "raw_response": "Start: (0, 1)  \nGoal: (1, 2)\n\nGrid:\nRow 0: . . S  \nRow 1: # # G  \nRow 2: # . .\n\nCoordinates are (row, col), zero-indexed.\n\nCurrent position: (0,1)  \nFrom (0,1), possible moves:\n- U: (-1,1) → invalid (out of bounds)\n- D: (1,1) → (1,1) is '#' → wall → invalid\n- L: (0,0) → '.' → valid\n- R: (0,2) → 'S' → is a cell, but is it open? The grid says \".S.\" so (0,2) is 'S' — likely a goal or open? But goal is at (1,2), not (0,2).\n\nWait: Goal is (1,2).  \nGrid row 1: \"# # G\" → so (1,0)=#, (1,1)=#, (1,2)=G → goal is at (1,2)\n\nSo (1,2) is goal.\n\nCan we reach (1,2)?\n\nFrom (0,1):\n- D to (1,1): wall → blocked\n- R to (0,2): 'S' — is this a wall or open? The grid says \".S.\" — so (0,0)=., (0,1)=., (0, 2)=S? But it's written as \".S.\" — so likely (0,0)=., (0,1)=S? Wait, the input says:\n\nGrid, from top row to bottom row:\n.S.\n##G\n#..\n\nSo:\nRow 0: . S . → so (0,0)=., (0,1)=S, (0,2)=.\nRow 1: # # G → (1,0)=#, (1,1)=#, (1,2)=G\nRow 2: # . . → (2,0)=#, (2,1)=., (2,2)=.\n\nBut the start is at (0,1). So (0,1) is S.\n\nIs S a wall or open? The problem says: \"A dot is open and # is a wall.\" So only '.' is open. S is not mentioned — it might be a special cell.\n\nBut start is at (0,1), which is labeled S — so if S is not open, we can't start there.\n\nBut the problem says: \"Start (0,1)\" — so it must be valid.\n\nTherefore, likely S is a valid cell — perhaps a special open cell.\n\nSo assume:\n- '.' and 'S' are both open (since only # is wall)\n\nSo (0,0)=., (0,1)=S (open), (0,2)=.\n\n(1,0)=#, (1,1)=#, (1,2)=G (goal — open)\n\n(2,0)=#, (2,1)=., (2,2)=.\n\nNow, find shortest path from (0,1) to (1,2).\n\nFrom (0,1):\n- U: (-1,1) → invalid\n- D: (1,1) → '#' → wall → invalid\n- L: (0,0) → '.' → valid\n- R: (0,2) → '.' → valid\n\nSo from (0,1), can go to (0,0) or (0,2)\n\nFrom (0,2):\n- D: (1,2) → goal → G → valid → goal reached!\n\nSo path: (0,1) → R → (0,2) → D → (1,2)\n\nMoves: R, D\n\nIs that valid?\n\n(0,1) → R → (0,2): yes, (0,2) is '.' → open\n\n(0,2) → D → (1,2): (1,2) is G → goal → valid\n\nNo walls.\n\nAny shorter path? Only 2 moves.\n\nCan we go directly from (0,1) to (1,2)? No — not adjacent.\n\nSo shortest path is 2 moves: R, D\n\nNow, check if any other path exists with same length? No.\n\nSo path: R, D\n\n<path>RD</path>",
+      "answer": "RD",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 2,
+      "maze_seed": "7932955138735449596",
+      "attempt": 1,
+      "sample_seed": "1580231115",
+      "grid": [
+        "...",
+        ".#.",
+        "S#G"
+      ],
+      "raw_response": "Start: (2, 0)  \nGoal: (2, 2)  \n\nGrid (row, col):  \nRow 0: . . .  \nRow 1: . # .  \nRow 2: S # G  \n\nSo:  \n- (2,0) = S → start  \n- (2,1) = # → wall  \n- (2,2) = G → goal  \n\nFrom (2,0), we cannot go right to (2,1) because it's a wall.  \nWe must go up or down.  \n\nBut row 2 is the bottom row.  \nRow 1: (1,0)=. , (1,1)=# , (1,2)=.  \nRow 0: (0,0)=. , (0,1)=. , (0,2)=.  \n\nSo from (2,0), we can only go up to (1,0) — valid.  \n\nFrom (1,0):  \n- Can go to (0,0) — valid  \n- Can go to (1,1) — wall → invalid  \n- Can go to (1,2) — via (1,1)? No — blocked.  \n\nSo from (1,0), only go up to (0,0).  \n\nFrom (0,0):  \n- Can go to (0,1), (0,2)  \n- (0,1) → valid  \n- (0,2) → valid  \n\nNow, can we go down from (0,2) to (1,2)?  \n(1,2) is open → yes.  \n\nSo path:  \n(2,0) → U → (1,0)  \n(1,0) → U → (0,0)  \n(0,0) → R → (0,1)  \n(0,1) → R → (0,2)  \n(0,2) → D → (1,2)  \n(1,2) → D → (2,2) → goal  \n\nThat’s 5 moves: U, U, R, R, D, D → 6 moves  \n\nIs there a shorter path?  \n\nTotal row difference: from row 2 to row 2 → no change  \nColumn: from 0 to 2 → +2  \n\nSo must move +2 in column.  \n\nBut cannot go directly right at row 2 → blocked at (2,1)  \n\nMust detour.  \n\nSo must go up to row 1, then to row 0, then down to row 2.  \n\nMinimum path:  \n- Move up to row 1  \n- Move right to col 2 at row 0  \n- Move down to row 2, col 2  \n\nBut row 1, col 2: (1,2) is open → yes  \n(1,2) → (2,2) → valid  \n\nSo:  \n(2,0) → U → (1,0)  \n(1,0) → R → (1,1)? → wall → no  \nSo cannot go from (1,0) to (1,1) → blocked  \n\nSo must go to (0,0) → then right to (0,2) → then down to (1,2) → (2,2)  \n\nSo moves:  \nU (2,0) → (1,0)  \nU (1,0) → (0,0)  \nR → (0,1)  \nR → (0,2)  \nD → (1,2)  \nD → (2,2)  \n\nThat’s 6 moves.  \n\nIs there a 4-move path?  \nColumn must go from 0 to 2 → need at least 2 rights  \nRow stays same → no vertical moves needed  \n\nBut row 2 has wall at col 1 → cannot go from (2,0) to (2,1) to (2,2)  \n\nSo must detour → at least 2 moves up/down to go around  \n\nMinimum detour: 2 moves up/down to go to row 0, then 2 rights, then 2 down → total 6 moves  \n\nAny shorter? 4 moves:  \n- 2 rights → but blocked  \n- 2 up/down → but row doesn’t change → must go up then down or down then up → but row 2 is bottom → can’t go down  \n\nSo only option: go up → then right → then down  \n\nBut from (2,0) → U → (1,0) → R → (1,1)? wall → invalid  \n→ so cannot go right from (1,0)  \n\nOnly path: go to (0,0) → then to (0,2) → then down to (1,2) → (2,2)  \n\nSo moves: U, U, R, R, D, D → 6 moves  \n\nAll valid, no walls.  \n\nPath: U, U, R, R, D, D  \n\n<path>UURRDD</path>",
+      "answer": "UURRDD",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 6,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 2,
+      "maze_seed": "7932955138735449596",
+      "attempt": 2,
+      "sample_seed": "1515651403",
+      "grid": [
+        "...",
+        ".#.",
+        "S#G"
+      ],
+      "raw_response": "Start: (2, 0)  \nGoal: (2, 2)  \n\nGrid (row, col):  \nRow 0: . . .  \nRow 1: . # .  \nRow 2: S # G  \n\nSo:  \n- (2,0) = S (start)  \n- (2,1) = # (wall)  \n- (2,2) = G (goal)  \n\nFrom (2,0), cannot go right to (2,1) — it's a wall.  \nMust go up or down?  \nRow 2 is bottom row.  \nRow 1: (1,0)=. , (1,1)=# , (1,2)=.  \nRow 0: all dots.\n\nSo from (2,0), only possible move: U to (1,0) — valid.\n\nFrom (1,0):  \n- Can go U to (0,0) — open  \n- Can go R to (1,1) — wall  \n- Can go D to (2,0) — back  \n- Can go L to (1,-1) — invalid  \n\nSo from (1,0), only U to (0,0)\n\nFrom (0,0):  \n- U: invalid  \n- D: to (1,0)  \n- R: to (0, 1) — open  \n- L: invalid  \n\nSo go R to (0,1)\n\n(0,1):  \n- R to (0,2) — open  \n- D to (1,1) — wall  \n- U invalid  \n- L to (0,0) — back  \n\nGo R to (0,2)\n\n(0,2):  \n- D to (1,2) — open  \n- R invalid  \n- U invalid  \n- L to (0,1) — back  \n\nGo D to (1,2)\n\n(1,2):  \n- D to (2,2) — goal!  \n\nSo path:  \n(2,0) → U → (1,0) → U → (0,0) → R → (0,1) → R → (0,2) → D → (1,2) → D → (2,2)\n\nMoves:  \nU, U, R, R, D, D\n\nThat’s 6 moves.\n\nIs there a shorter path?\n\nFrom (2,0), only U to (1,0).  \n(1,0) → R to (1,1)? → wall → invalid  \nSo no right from (1,0)\n\nOnly way is up to (0,0), then right to (0,2), down to (1,2), down to (2,2)\n\nThat’s U, U, R, R, D, D → 6 moves\n\nIs there a direct path?  \n(2,0) → U → (1,0) → D → (2,0) — loop  \nNo other way.\n\nSo shortest path is: U, U, R, R, D, D\n\nCheck:  \n(2,0) → U → (1,0)  \n→ U → (0,0)  \n→ R → (0,1)  \n→ R → (0,2)  \n→ D → (1,2)  \n→ D → (2,2) ✅\n\nGoal reached.\n\nNo shorter path possible due to wall at (2,1) and (1,1)\n\n<PATH>UURRDD</PATH>",
+      "answer": "UURRDD",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 6,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 2,
+      "maze_seed": "7932955138735449596",
+      "attempt": 3,
+      "sample_seed": "1951676445",
+      "grid": [
+        "...",
+        ".#.",
+        "S#G"
+      ],
+      "raw_response": "We are given a grid:\n\nRow 0: . . .  \nRow 1: . # .  \nRow 2: S # G  \n\nCoordinates are (row, column), zero-indexed, top-left is (0,0).\n\nStart is (2,0) — the 'S'  \nGoal is (2,2) — the 'G'\n\nBut look at row 2: \"S#G\"  \nSo:\n- (2,0) = S → start\n- (2,1) = # → wall\n- (2,2) = G → goal\n\nSo we cannot go from (2,0) to (2,1) — that's a wall.\n\nWe must go around.\n\nAvailable moves: U (up), D (down), L (left), R (right)\n\nCurrent position: (2,0)\n\nCan we go up? (1,0)\n\nRow 1: \". # .\" → so (1,0) is '.' → open\n\nSo from (2,0), go U to (1,0)\n\nNow at (1,0)\n\nCan we go R to (1,,1)? (1,1) is '#' → wall → no\n\nCan we go D? (2,0) → already came from there → back to start\n\nSo only option from (1,0) is to go U to (0,0)\n\nRow 0: \"...\" → all open\n\nSo go U to (0,0)\n\nNow at (0,0)\n\nCan we go R to (0,1), (0,2)? All open.\n\nWe need to get to (2,2)\n\nSo go R to (0,1), then (0,2)\n\nNow at (0,2)\n\nCan we go D to (1,2)? Row 1: \". # .\" → (1,2) is '.' → open\n\nSo go D to (1,2)\n\nNow at (1,2)\n\nCan we go D to (2,2)? (2,2) is 'G' → goal → yes!\n\nSo path:\n\n(2,0) → U → (1,0) → U → (0,0) → R → (0,1) → R → (0,2) → D → (1,2) → D → (2,2)\n\nMoves:\n\nU, U, R, R, D, D\n\nBut let's check if there's a shorter path.\n\nTotal moves: 6 moves\n\nIs there a shorter path?\n\nWe must avoid (2,1) — wall.\n\nSo cannot go right from (2,0)\n\nMust go up to (1,0)\n\nFrom (1,0), can only go up to (0,0) — (1,1) is wall\n\nSo must go to (0,0)\n\nThen from (0,0), can go right to (0,1), (0,2)\n\nThen down to (1,2), then down to (2,2)\n\nNo alternative paths.\n\nAny shorter? Minimum Manhattan distance from (2,0) to (2,2) is 2 (right), but blocked.\n\nSo must detour.\n\nDetour: up, then right, then down — minimum path length is 6 moves.\n\nNo shorter.\n\nSo moves:\n\nU (to 1,0)  \nU (to 0,0)  \nR (to 0,1)  \nR (to 0,2)  \nD (to 1,2)  \nD (to 2,2)\n\nString: UU R R D D → \"UURRDD\"\n\nBut is there a shorter path?\n\nWait — can we go from (0,2) to (1,2) to (2,2)? Yes — that's two D moves.\n\nFrom (0,0) to (0,2): two R moves.\n\nFrom (2,0) to (1,0): one U\n\n(1,0) to (0,0): one U → total U: 2\n\nR: 2\n\nD: 2 → total 6 moves.\n\nAny other route?\n\nWhat about from (1,0) go U to (0,0), then R to (0,1), R to (0,2), D to (1,2), D to (2,2) → same.\n\nNo way to go down from (1,0) — (2,0) is start.\n\nNo way to go right from (1,0) — (1,1) is wall.\n\nSo no.\n\nTherefore, shortest path is 6 moves: U, U, R, R, D, D\n\nAs a string: UURRDD\n\nNow check if it reaches goal:\n\nStart (2,0)\n\nU → (1,0)\n\nU → (0,0)\n\nR → (0,1)\n\nR → (0,2)\n\nD → (1,2)\n\nD → (2,2) → goal ✅\n\nAll cells valid, no walls crossed.\n\n<path>UURRDD</path>",
+      "answer": "UURRDD",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 6,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 2,
+      "maze_seed": "7932955138735449596",
+      "attempt": 4,
+      "sample_seed": "1543002299",
+      "grid": [
+        "...",
+        ".#.",
+        "S#G"
+      ],
+      "raw_response": "Start: (2, 0)  \nGoal: (2, 2)  \n\nGrid (row, col):\n\nRow 0: . . .  \nRow 1: . # .  \nRow 2: S # G  \n\nSo:\n\n- (2,0) = S → start  \n- (2,1) = # → wall  \n- (2,2) = G → goal  \n\nWe cannot go through (2,1) — it's a wall.  \n\nSo from (2,0), we cannot go right to (2,1).  \n\nWe must go up or down?  \n\nRow 2 is the bottom row.  \n\nRow 1: (1,0)=., (1,1)=#, (1,2)=.  \n\nRow 0: (0,0)=., (0,1)=., (0,2)=.  \n\nSo:\n\n- (2,0) → can go up to (1,0) — open  \n- (1,0) → can go to (0,0), (1,1) is wall → so only left/right/up?  \n- (1,0) → can go to (0,0) or (0,0) → (0,1), (0,2)  \n- Then from (0,2) → go down to (1,2) — (1,2) is open  \n- (1,2) → down to (2,2) → goal  \n\nSo path:\n\n(2,0) → U → (1,0)  \n(1,0) → R → (1,1)? → (1,1) is wall → no  \n\nSo from (1,0), can't go right → only up to (0,0)  \n\n(1,0) → U → (0,0)  \n(0,0) → R → (0,1) → R → (0,2)  \n(0,2) → D → (1,2)  \n(1,2) → D → (2,2) → goal  \n\nMoves:\n\nU (to 1,0)  \nU (to 0,0)  \nR (to 0,1)  \nR (to 0,2)  \nD (to 1,2)  \nD (to 2,2)\n\nThat’s 6 moves.\n\nIs there a shorter path?\n\nFrom (2,0), can we go up to (1,0), then right? (1,1) is wall → no.\n\nCan we go down? Row 3 doesn't exist → no.\n\nSo only way is go up, then right, then down.\n\nBut (1,0) → can't go right → only up.\n\nSo must go to (0,0), then right to (0,2), then down to (1,2), then down to (2,2).\n\nAny shorter?\n\nDistance from (2,0) to (2,2): row same, column diff 2 → need 2 column moves.\n\nBut blocked at (2,1) → can't go right.\n\nMust go around.\n\nMinimum Manhattan distance: |2-2| + |0-2| = 2 → but blocked → must go around → so longer.\n\nCan we go from (2,0) → U → (1,0) → U → (0,0) → R → (0,1) → R → (0,2) → D → (1,2) → D → (2,2): 6 moves.\n\nIs there a way to go from (0,2) directly down to (1,2) → yes.\n\nCan we skip any?\n\nNo — no path avoids (1,1) wall.\n\nSo path:\n\nU, U, R, R, D, D → 6 moves.\n\nBut let's check if any other route.\n\nRow 0: all open.\n\nCan we go (2,0) → U → (1,0) → R → (1,1)? → wall → no.\n\nSo no.\n\nOnly path is via top row.\n\nThus, path: U, U, R, R, D, D\n\nIn string: UURRDD\n\nCheck:  \n(2,0) → U → (1,0)  \n→ U → (0,0)  \n→ R → (0,1)  \n→ R → (0,2)  \n→ D → (1,2)  \n→ D → (2,2) → goal\n\nAll valid, no walls.\n\nNo shorter path possible due to wall at (2,1) and (1,1).\n\n<path>UURRDD</path>",
+      "answer": "UURRDD",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 6,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 3,
+      "maze_seed": "2815593071084396631",
+      "attempt": 1,
+      "sample_seed": "1482587567",
+      "grid": [
+        ".#.",
+        "...",
+        "S.G"
+      ],
+      "raw_response": "We are given a grid:\n\nRow 0: . # .  \nRow 1: . . .  \nRow 2: S . G  \n\nCoordinates are (row, column), zero-indexed from top-left.\n\nStart: (2, 0) → \"S\"  \nGoal: (2, 2) → \"G\"\n\nMovements:\n- U: row - 1\n- D: row + 1\n- L: col - 1\n- R: col + 1\n\nWe must go from (2,0) to (2,2), avoiding walls (#).\n\nGrid layout:\n\nRow 0: . # .  \nRow  1: . . .  \nRow  2: S . G  \n\nSo:\n- (0,0): . → open  \n- (0,1): # → wall  \n- (0,2): . → open  \n- (1,0): . → open  \n- (1,1): . → open  \n- (1,2): . → open  \n- (2,0): S → start  \n- (2,1): . → open  \n- (2,2): G → goal  \n\nWe are to go from (2,0) to (2,2).\n\nCan we move directly along row 2?\n\n- (2,0) → (2,1): R → valid  \n- (2,1) → (2,2): R → valid  \n\nIs (2,1) open? Yes — it's between S and G.\n\nSo path: (2,0) → (2,1) → (2,2)\n\nMoves: R, R\n\nIs there a shorter path? The Manhattan distance is |2-2| + |0-2| = 2 → minimum possible.\n\nSo any path with 2 moves is shortest.\n\nWe can't go above row 2 (row 3 doesn't exist), and row 2 is fully open except at (0,1) which is not relevant.\n\nSo yes, R, R is valid and shortest.\n\nCheck:  \nStart at (2,0)  \nR → (2,1)  \nR → (2,2) → goal\n\nNo walls, all moves inside grid.\n\n<path>RR</path>",
+      "answer": "RR",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 3,
+      "maze_seed": "2815593071084396631",
+      "attempt": 3,
+      "sample_seed": "1703747594",
+      "grid": [
+        ".#.",
+        "...",
+        "S.G"
+      ],
+      "raw_response": "We are given a grid:\n\n```\n.#.\n...\nS.G\n```\n\nCoordinates are (row, column), zero-indexed from top-left.\n\nStart: (2, 0)  \nGoal: (2, 2)\n\nMoves:\n- U: row - 1\n- D: row + 1\n- L: col - 1\n- R: col + 1\n\nGrid layout (rows × columns = 3×3):\n\nRow 0: . # .  \nRow 1: . . .  \nRow 2: S . G  \n\nSo:\n- (0,0)=. (0,1)=# (0,2)=.\n- (1,0)=. (1,1)=. (1, 2)=.\n- (2,0)=S (2,1)=. (2,2)=G\n\nStart at (2,0), goal at (2,2)\n\nWe must go from (2,0) to (2,2) without hitting walls.\n\nPath:\n\n(2,0) → (2,1) → (2,2)\n\nAll cells in row 2: (2,0)=S, (2,1)=., (2,2)=G → all open.\n\nSo we go:\n\nR → R\n\nNo walls, no need to go up or down.\n\nCheck if this is shortest:  \nFrom (2,0) to (2,2): only 2 moves right → distance 2.\n\nAny other path would require more moves.\n\nIs there a shorter path? No — Manhattan distance is 2, and we can achieve it directly.\n\nNo walls in the path.\n\nThus, the path is: RR\n\n<path>RR</path>",
+      "answer": "RR",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 3,
+      "maze_seed": "2815593071084396631",
+      "attempt": 4,
+      "sample_seed": "20693088",
+      "grid": [
+        ".#.",
+        "...",
+        "S.G"
+      ],
+      "raw_response": "Start: (2, 0)  \nGoal: (2, 2)  \n\nGrid (row, col):  \nRow 0: . # .  \nRow 1: . . .  \nRow 2: S . G  \n\nSo:\n- (0,0)=. → open  \n- (0,1)=# → wall  \n- (0,2)=. → open  \n- (1,0)=. → open  \n- (1,1)=. → open  \n- (1,2)=. → open  \n- (2,0)=S → start  \n- (2,1)=. → open  \n- (2,2)=G → goal  \n\nStart at (2,0). Goal at (2,2).  \n\nWe need to go from (2,0) to (2,2) — same row, move right.  \nBut (2,1) is open, (2,2) is goal.  \n\nSo:  \n(2,0) → R → (2,1) → R → (2,2)  \n\nIs there a wall?  \nRow 2: S . G → no wall.  \n\nSo path: R, R  \n\nBut is there any obstacle?  \nOnly walls are at (0,1).  \n\nWe are at row 2, so no issue.  \n\nPath: R, R  \n\nCheck:  \n- Start (2,0)  \n- R → (2,1)  \n- R → (2,2) → goal  \n\nYes, valid and shortest (only 2 moves).  \n\n<path>RR</path>",
+      "answer": "RR",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 4,
+      "maze_seed": "1907637773816345716",
+      "attempt": 1,
+      "sample_seed": "913469635",
+      "grid": [
+        "...",
+        "G##",
+        "..S"
+      ],
+      "raw_response": "We are given a grid:\n\n```\n...\nG##\n..S\n```\n\nCoordinates are (row, column), zero-indexed from top-left.\n\nSo rows: 0, 1, 2  \nColumns: 0, 1, 2\n\nGrid layout:\n\n- Row 0: . . . → (0,0)=., (0,1)=., (0,2)=.\n- Row 1: G # # → (1,0)=G, (1,1)=#, (1, 2)=#\n- Row 2: . . S → (2,0)=., (2,1)=., (2,2)=S\n\nStart: (2,2) → goal: (1,0)\n\nBut wait: goal is (1,0). Start is (2,2). We need to go from (2,2) to (1,0).\n\nBut (1,1) and (1,2) are walls (#), so we cannot go through them.\n\nLet’s list valid moves:\n\nFrom (2,2):  \n- U → (1,2) → wall → invalid  \n- D → (3,2) → out of bounds → invalid  \n- L → (2,1) → . → valid  \n- R → (2,3) → out of bounds → invalid  \n\nSo only valid move from (2,2): L → (2,1)\n\nFrom (2,1):  \n- U → (1,1) → wall → invalid  \n- D → (3,1) → out of bounds → invalid  \n- L → (2,0) → . → valid  \n- R → (2,2) → already came from here → back\n\nSo from (2,1): L → (2,0)\n\nFrom (2,0):  \n- U → (1,0) → G → is that a wall?  \nWe see row 1: G## → (1,0)=G → is G a wall?  \nBut G is a marker — likely a cell, not a wall.  \nThe problem says: \"A dot is open and # is a wall.\"  \nSo G is not a wall — it's a special cell.\n\nSo (1,0) = G → open → valid.\n\nSo from (2,0): U → (1,0) → goal reached.\n\nNow, path:\n\n(2,2) → (2,1) → (2,0) → (1,0)\n\nMoves:\n\n- (2,2) to (2,1): L  \n- (2,1) to (2,0): L  \n- (2,0) to (1,0): U  \n\nSo moves: L, L, U\n\nCheck:  \n- Start: (2,2)  \n- L → (2,1)  \n- L → (2,0)  \n- U → (1,0) → goal ✅\n\nIs there a shorter path?  \nAll moves are one step.  \nTotal steps: 3 moves.  \nAny shorter? Only 2 moves?  \nFrom (2,2) to (1,0): row decreases by 1, column decreases by 2 → net: Δrow = -1, Δcol = -2 → minimum Manhattan distance = 3 → so no shorter path.\n\nThus, shortest path has 3 moves.\n\nPath: L, L, U → \"LLU\"\n\n<path>LLU</path>",
+      "answer": "LLU",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 3,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 4,
+      "maze_seed": "1907637773816345716",
+      "attempt": 2,
+      "sample_seed": "1816018826",
+      "grid": [
+        "...",
+        "G##",
+        "..S"
+      ],
+      "raw_response": "We are given a grid:\n\n```\n...\nG##\n..S\n```\n\nCoordinates are (row, column), zero-indexed from top-left.\n\nSo the grid has 3 rows and 3 columns:\n\nRow 0: . . .  \nRow 1: G # #  \nRow 2: . . S  \n\nWe start at (2, 2) and want to reach (1, 0).\n\nBut (1,0) is \"G\", which is a wall — we cannot go through walls.\n\nWait — let's re-express the grid clearly.\n\nThe grid is:\n\nRow 0: . . .  \nRow  1: G # #  \nRow  2: . . S  \n\nSo:\n\n- (0,0) = '.' → open  \n- (0,1) = '.' → open  \n- (0,2) = '.' → open  \n- (1,0) = 'G' → wall  \n- (1,1) = '#' → wall  \n- (1,2) = '#' → wall  \n- (2,0) = '.' → open  \n- (2,1) = '.' → open  \n- (2,2) = 'S' → start? or goal?\n\nWait — the problem says:\n\n\"Find a shortest path from start (2, 2) to goal (1, 0)\"\n\nBut (1,0) is 'G', which is a wall — so we cannot reach (1,0).\n\nBut the grid says:\n\n\"Grid, from top row to bottom row:\n...\nG##\n..S\"\n\nSo:\n\nRow 0: ... → (0,0), (0,1), (0,2)  \nRow 1: G## → (1,0)=G, (1,1)=#, (1,2)=#  \nRow 2: ..S → (2,0)=., (2,1)=., (2,2)=S\n\nSo:\n\n- Start: (2,2) = S → so S is at (2,2)  \n- Goal: (1,0) = G → but G is a wall\n\nSo goal is at a wall — impossible to reach.\n\nBut maybe the grid is labeled with symbols:\n\n- '.' = open  \n- '#' = wall  \n- 'G' and 'S' = markers on open cells?\n\nPossibility: 'G' and 'S' are just labels, not walls.\n\nBut the problem says: \"A dot is open and # is a wall.\"\n\nSo only '#' is a wall.\n\nThus, 'G' and 'S' are on open cells.\n\nSo:\n\n- (1,0) is labeled 'G' → it is open (since not #)  \n- (2,2) is labeled 'S' → open  \n- So goal is (1,0) → open  \n- Start is (2,2) → open  \n\nSo we can go through (1,0) — it's not a wall.\n\nSo grid:\n\nRow 0: (0,0)=., (0,1)=., (0,2)=.  \nRow 1: (1,0)=G, (1,1)=#, (1,2)=#  \nRow 2: (2,0)=., (2,1)=., (2,2)=S  \n\nAll '.' and letters are open.\n\nNow, find shortest path from (2,2) to (1,0).\n\nAvailable moves:\n\n- U: row -1  \n- D: row +1  \n- L: col -1  \n- R: col +1  \n\nWe must stay in bounds (0 to 2 rows, 0 to 2 cols)\n\nStart: (2,2)  \nGoal: (1,0)\n\nLet’s try to move step by step.\n\nFrom (2,2):\n\n- Can go U to (1,2)? (1,2) is '#' → wall → no  \n- Can go D to (3,2)? → row 3 → out of bounds → no  \n- Can go L to (2,1)? → (2,1) = '.' → yes  \n- Can go R to (2,3)? → col 3 → out of bounds → no  \n\nSo only move from (2,2): L to (2,1)\n\nFrom (2,1):\n\n- U to (1,1)? → (1,1) = '#' → wall → no  \n- D to (3,1)? → out → no  \n- L to (2,0)? → (2,0) = '.' → yes  \n- R to (2,2)? → back → not helpful  \n\nSo from (2,1): L to (2,0)\n\nFrom (2,0):\n\n- U to (1,0)? → (1,0) = G → open → yes  \n- D to (3,0)? → out → no  \n- L to (2,-1)? → no  \n- R to (2,1)? → back  \n\nSo from (2,0): U to (1,0) → goal!\n\nSo path:\n\n(2,2) → (2,1) → (2,0) → (1,0)\n\nMoves:\n\n- (2,2) to (2,1): L  \n- (2,1) to (2,0): L  \n- (2,0) to (1,0): U  \n\nSo sequence: L, L, U → \"LLU\"\n\nIs this shortest?\n\nCheck any shorter path?\n\nFrom (2,2), only possible move is L to (2,1). No U (to row 1, col 2) → (1,2) is wall.\n\nNo other moves.\n\nSo must go left twice, then up.\n\nTotal moves: 3\n\nAny path with fewer than 3 moves? Impossible — Manhattan distance from (2,2) to (1,0) is |2-1| + |2-0| = 1 + 2 = 3 → minimum possible moves.\n\nSo yes, shortest path is 3 moves.\n\nPath: L, L, U → \"LLU\"\n\nNow, verify coordinates:\n\n- Start (2,2)  \n- L → (2,1)  \n- L → (2,0)  \n- U → (1,0) → goal ✅\n\nAll cells are open: (2,2)=S, (2,1)=., (2,0)=., (1,0)=G → all valid.\n\nNo walls passed.\n\n<path>LLU</path>",
+      "answer": "LLU",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 3,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 4,
+      "maze_seed": "1907637773816345716",
+      "attempt": 3,
+      "sample_seed": "1404947370",
+      "grid": [
+        "...",
+        "G##",
+        "..S"
+      ],
+      "raw_response": "We are given a grid:\n\n```\n...\nG##\n..S\n```\n\nCoordinates are (row, column), zero-indexed from top-left.\n\nSo the grid has 3 rows and 3 columns:\n\n- Row 0: . . .\n- Row 1: G # #\n- Row 2: . . S\n\nStart: (2, 2) → goal: (1, 0)\n\nBut (2,2) is S — that's the goal? Wait.\n\nGoal is (1, 0). So we need to go from (2,2) to (1,0).\n\nBut let's check the grid:\n\nRow 0: (0,0)=., (0,1)=., (0,2)=.\nRow 1: (1,0)=G, (1,1)=#, (1,2)=#\nRow 2: (2,0)=., (2,1)=., (2,2)=S\n\nSo:\n\n- (2,2) is S → start\n- (1,0) is G → goal\n\nWe need to go from (2,2) to (1,0), avoiding walls (#).\n\nValid moves: U (up), D (down), L (left), R (right)\n\nWalls are at:\n- (1,1), (1,2)\n\nSo we cannot go through (1,1) or (1,2)\n\nStart at (2,2)\n\nGoal at (1,0)\n\nLet’s find a shortest path.\n\nFrom (2,2):\n\n- Can go L to (2,1)\n- Can go U to (1,2) → but (1,2) is wall → invalid\n- So cannot go U from (2,2)\n\nSo only valid move from (2,2) is L to (2,1)\n\nFrom (2,1):\n- Can go L to (2,0)\n- Can go U to (1,1) → wall → invalid\n- So only valid: L to (2,0)\n\nFrom (2,0):\n- Can go U to (1,0) → (1,0) is goal → valid\n\nSo path:\n\n(2,2) → (2,1) → (2,0) → (1,0)\n\nMoves:\n- L from (2,2) to (2,1)\n- L from (2,1) to (2,0)\n- U from (2,0) to (1,0)\n\nSo move string: L L U\n\nCheck if this avoids walls:\n- (2,1): open\n- (2,0): open\n- (1,0): goal → open\n\nNo walls passed.\n\nIs this shortest?\n\nTotal moves: 3 moves.\n\nCan we do it in fewer?\n\nFrom (2,2) to (1,0): row difference: -1, column difference: -2 → total Manhattan distance: 3.\n\nSo minimum possible moves is 3.\n\nThis path achieves that.\n\nTherefore, it is shortest.\n\n<path>LLU</path>",
+      "answer": "LLU",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 3,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 5,
+      "maze_seed": "11027321784737913472",
+      "attempt": 1,
+      "sample_seed": "218620009",
+      "grid": [
+        "G..",
+        "...",
+        ".#S"
+      ],
+      "raw_response": "Start: (2, 2)  \nGoal: (0, 0)  \n\nGrid (row, col):\n\nRow 0: G . .  \nRow 1: . . .  \nRow 2: . . #  \n\nSo:\n\n- (0,0) = G → goal  \n- (0,1), (0,2) = . → open  \n- (1,0), (1,1), (1, 2) = . → open  \n- (2,0), (2,1) = . → open  \n- (2,2) = # → wall → cannot go there  \n\nBut start is at (2,2) — which is a wall? Wait.\n\nThe grid is:\n\nG..  \n...  \n.#S  \n\nSo:\n\nRow 0: G . .  \nRow 1: . . .  \nRow 2: . # S  \n\nWait — the last line says \".#S\" — so:\n\nRow 2: (2,0)=., (2,1)=#, (2,2)=S\n\nSo:\n\n- Start is at (2,2) = S → but S is a cell — not a wall  \n- But (2,1) = # → wall  \n- (0,0) = G → goal  \n\nSo valid cells:\n\n- (0,0): G → goal  \n- (0,1), (0,2): open  \n- (1,0), (1,1), (1,2): open  \n- (2,0): open  \n- (2,1): wall → blocked  \n- (2,2): start → S  \n\nWe must go from (2,2) to (0,0), avoiding walls.\n\nFrom (2,2):  \n- Cannot go L to (2,1) — wall  \n- So only possible moves: U to (1,2), or R to (2,3)? → no, column only 0,1,2 → max col 2 → no R  \n\nSo from (2,2): only U → (1,2)\n\nFrom (1,2):  \n- Can go U to (0,2)  \n- Can go L to (1,1)  \n- Cannot go R → beyond column 2  \n- Cannot go D → down to (2,2) — already came from there  \n\nGo to (0,2): then L to (0,1), then L to (0,0) → goal  \n\nBut (0,0) is goal — yes.\n\nSo path:\n\n(2,2) → U → (1,2) → U → (0,2) → L → (0,1) → L → (0,0)\n\nMoves: U, U, L, L\n\nIs there a shorter path?\n\nManhattan distance from (2,2) to (0,0): |2-0| + |2-0| = 4 moves\n\nAny path of 4 moves?\n\nCurrent path: 4 moves — U, U, L, L → 4 moves → minimal possible\n\nCan we do it in 4 moves?\n\nYes — each move changes row or column by 1.\n\nNeed to go up 2 rows and left 2 columns → total 4 moves → so any path of 4 moves must do that.\n\nBut is there a path that avoids walls?\n\nCan we go from (2,2) → L to (2,1)? → wall → no  \n→ R? → out of bounds → no  \n→ D? → down to (3,2)? → no row 3 → invalid  \n→ only U → (1,2)\n\nSo must go U to (1,2)\n\nFrom (1,2): can go U to (0,2), or L to (1,1)\n\nIf go L to (1,1): then from (1,1) → U to (0,1), then L to (0,0)\n\nSo path: (2,2) → U → (1,2) → L → (1,1) → U → (0,1) → L → (0,0)\n\nMoves: U, L, U, L → 4 moves → same length\n\nAnother: (2,2) → U → (1,2) → U → (0,2) → L → (0,1) → L → (0,0) → U,U,L,L\n\nBoth 4 moves.\n\nBut is there a path that avoids going through (2,1) or (1,1)? No — both are open.\n\nBut (2,1) is wall — so cannot go there.\n\nBut all paths from (2,2) must go to (1,2) first.\n\nThen from (1,2), can go to (0,2) or (1,1)\n\nEither way, then to (0,1) or (1,0), then to (0,0)\n\nCan we go directly to (0,0) in fewer than 4 moves? No — Manhattan distance is 4.\n\nSo all shortest paths are 4 moves.\n\nWe just need one.\n\nPick one: U, U, L, L\n\nCheck if all cells are valid:\n\n- (2,2): start → valid  \n- (1,2): row 1, col 2 → row 1: all dots → valid  \n- (0,2): row 0, col 2 → valid  \n- (0,1): valid  \n- (0,0): goal → valid  \n\nAll moves valid.\n\nNo wall passed.\n\nSo path: U, U, L, L\n\n<path>UULL</path>",
+      "answer": "UULL",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 4,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 5,
+      "maze_seed": "11027321784737913472",
+      "attempt": 2,
+      "sample_seed": "2062522109",
+      "grid": [
+        "G..",
+        "...",
+        ".#S"
+      ],
+      "raw_response": "We are given a grid:\n\nRow 0: G . .\nRow 1: . . .\nRow 2: . # S\n\nCoordinates are (row, column), zero-indexed, top-left is (0,0).\n\nStart: (2, 2)  \nGoal: (0, 0)\n\nMovements:\n- U: row - 1\n- D: row + 1\n- L: col - 1\n- R: col + 1\n\nWalls are marked with '#'. So:\n- (2,1) is a wall → cannot go there.\n\nWe must go from (2,2) to (0,0), avoiding walls.\n\nLet’s map the grid:\n\n(0,0) (0,1) (0,2)  \n(1,0) (1,1) (1,2)  \n(2, 0) (2,1) (2,2)\n\nStart at (2,2)  \nGoal at (0,0)\n\nFrom (2,2), possible moves:\n- U → (1,2) → open\n- L → (2,1) → wall → blocked\n- R → (2,3) → out of bounds → invalid\n- D → (3,2) → out of bounds → invalid\n\nSo only valid move from (2,2) is U to (1,2)\n\nFrom (1,2):\n- U → (0,2) → open\n- L → (1,1) → open\n- R → (1,3) → invalid\n- D → (2,2) → already visited\n\nGo to (0,2) → then can go L to (0,1), then L to (0,0) → goal.\n\nBut is that shortest?\n\nPath:\n(2,2) → U → (1,2) → U → (0,2) → L → (0,1) → L → (0,0)\n\nThat’s: U, U, L, L → 4 moves\n\nCan we do better?\n\nAlternative: from (1,2) → L → (1,1) → U → (0,1) → L → (0,0)\n\nPath: (2,2) → U → (1,2) → L → (1,1) → U → (0,1) → L → (0,0)\n\nMoves: U, L, U, L → 4 moves\n\nStill 4 moves.\n\nCan we get to (0,0) in fewer than 4 moves?\n\nManhattan distance from (2,2) to (0,0): |2-0| + |2-0| = 2 + 2 = 4 → minimum moves needed is 4.\n\nSo any path must have at least 4 moves.\n\nWe have a path of 4 moves → optimal.\n\nNow, check if any path avoids wall and stays in bounds.\n\nIs there a path with only 4 moves?\n\nYes — for example:\n\n(2,2) → U → (1,2) → U → (0,2) → L → (0,1) → L → (0,0) → 4 moves: U, U, L, L\n\nOr: (2,2) → U → (1,2) → L → (1,1) → U → (0,1) → L → (0,0): U, L, U, L\n\nBoth valid.\n\nBut is (1,1) blocked? No — only (2,1) is wall.\n\nAll other cells are open.\n\nCan we go directly from (1,2) to (0,1)? No — not adjacent.\n\nSo must go via (1,1) or (0,2).\n\nSo any path of 4 moves works.\n\nBut which one is shortest? All are 4 moves → all shortest.\n\nBut we must avoid walls.\n\nNow, check: from (2,2) → (1,2) → (1,1) → (0,1) → (0,0)\n\nMoves: U, L, U, L\n\nCheck each:\n- (2,2) → U → (1,2): valid\n- (1,2) → L → (1,1): valid\n- (1,1) → U → (0,1): valid\n- (0,1) → L → (0,0): valid\n\nAll in bounds, no wall.\n\nAnother path: (2,2) → U → (1,2) → U → (0,2) → L → (0,1) → L → (0,0): U, U, L, L\n\nAlso valid.\n\nBoth are 4 moves.\n\nIs there a path with only 3 moves? No — Manhattan distance is 4.\n\nSo 4 moves is minimal.\n\nAny such path is shortest.\n\nWe can choose one.\n\nLet’s pick: U, L, U, L\n\nBut does this go through (1,1)? Yes — (1,1) is open.\n\nBut wait — is there a wall at (1,1)? No — only (2,1) is wall.\n\nSo (1,1) is open.\n\nSo path: U, L, U, L\n\nStart (2,2) → U → (1,2) → L → (1,1) → U → (0,1) → L → (0,0)\n\nYes.\n\nBut (1,1) to (0,1) is U → yes.\n\nSo moves: U, L, U, L\n\nBut let’s verify the coordinates:\n\n(2,2) → U → (1,2) → L → (1,1) → U → (0,1) → L → (0,0)\n\nAll valid.\n\nIs there a shorter path? No.\n\nAnother path: from (2,2) → U → (1,2) → U → (0,2) → L → (0,1) → L → (0,0): U, U, L, L\n\nAlso valid.\n\nBoth are 4 moves.\n\nWe can pick either.\n\nBut let's check if (0,2) is accessible? Yes.\n\nBut does it matter?\n\nBoth are valid.\n\nBut perhaps one avoids going through a dead end?\n\nNo — both are fine.\n\nBut let's pick one.\n\nLet’s go with: U, L, U, L\n\nBut wait — is there a path that goes from (2,2) to (1,2) to (0,2) to (0,1) to (0,0): U, U, L, L\n\nThat’s also valid.\n\nBut both are same length.\n\nAny preference?\n\nThe problem says \"a shortest path\" — any one is fine.\n\nBut let’s confirm that from (1,2) we can go L to (1,1) — yes.\n\nWe must avoid (2,1) — which we don’t go through.\n\nSo both are valid.\n\nWe can choose: U, L, U, L\n\nBut let’s write it as a string.\n\n<path>ULUL</path>\n\nBut wait — is that correct?\n\n(2,2) → U → (1,2) → L → (1,1) → U",
+      "answer": "ULUL",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 4,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 5,
+      "maze_seed": "11027321784737913472",
+      "attempt": 3,
+      "sample_seed": "1588527347",
+      "grid": [
+        "G..",
+        "...",
+        ".#S"
+      ],
+      "raw_response": "We are given a grid:\n\n```\nG..\n...\n.#S\n```\n\nCoordinates are (row, column), zero-indexed, top-left is (0,0).\n\nSo the grid is 3 rows × 3 columns:\n\n- Row 0: G . .\n- Row 1: . . .\n- Row 2: . # S\n\nStart: (2, 2)  \nGoal: (0, 0)\n\nMoves:\n- U: row - 1\n- D: row + 1\n- L: col - 1\n- R: col + 1\n\nWalls are '#'. So we cannot pass through (2,1) — it's a wall.\n\nWe must go from (2,2) to (0,0), avoiding walls.\n\nLet’s trace possible paths.\n\nStart at (2,2)\n\nFrom (2,2):  \n- U → (1,2): valid (row 1, col 2) — open  \n- L → (2,1): wall → invalid  \n- D → (3,2): out of bounds → invalid  \n- R → (2,3): out of bounds → invalid  \n\nSo only move from (2,2) is U to (1,2)\n\n(1,2):  \n- U → (0,2): valid  \n- L → (1,1): valid  \n- D → (2,2): already visited  \n- R → (1,3): invalid  \n\nGo to (0,2):  \n- U → invalid  \n- L → (0,1): valid  \n- D → (1,2): already visited  \n- R → invalid  \n\n(0,1):  \n- L → (0,0): goal → valid  \n\nSo path:  \n(2,2) → U → (1,2) → U → (0, 2) → L → (0,1) → L → (0,0)\n\nMoves: U, U, L, L\n\nBut wait — is there a shorter path?\n\nCheck if we can go from (1,2) to (1,1) → (1,0) → (0,0)\n\n(1,1): valid  \n(1,0): valid  \n(0,0): goal\n\nSo:  \n(2,2) → U → (1,2) → L → (1,1) → L → (1,0) → U → (0,0)\n\nMoves: U, L, L, L, U → 5 moves\n\nFirst path: U, U, L, L → 4 moves\n\nIs that valid?\n\nFrom (2,2) → U → (1,2)  \n→ U → (0,2)  \n→ L → (0,1)  \n→ L → (0,0)\n\nYes — all valid, no walls.\n\nIs there a 3-move path?\n\nFrom (2,2) to (0,0): row decreases by 2, col decreases by 2 → need at least 4 moves (2 U, 2 L) → minimum 4 moves.\n\nSo 4 moves is minimal.\n\nNow, check if any such path avoids walls.\n\n(2,2) → U → (1,2): open  \n(1,2) → U → (0,2): open  \n(0,2) → L → (0,1): open  \n(0,1) → L → (0,0): goal\n\nAll valid.\n\nAny alternative?\n\nWhat about (1,2) → L → (1,1) → L → (1,0) → U → (0,0): that's 5 moves — longer.\n\nSo shortest path is 4 moves: U, U, L, L\n\nBut wait — is (0,0) reachable? Yes.\n\nIs there a path with only 3 moves? No — need to go up 2 rows and left 2 columns → minimum 4 moves.\n\nSo yes.\n\nPath: U, U, L, L\n\nBut let’s verify coordinates:\n\n(2,2) → U → (1,2)  \n→ U → (0,2)  \n→ L → (0,1)  \n→ L → (0,0)\n\nYes — goal reached.\n\nNo wall passed.\n\nNo shorter path.\n\n<path>UULL</path>",
+      "answer": "UULL",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 4,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 5,
+      "maze_seed": "11027321784737913472",
+      "attempt": 4,
+      "sample_seed": "1739776329",
+      "grid": [
+        "G..",
+        "...",
+        ".#S"
+      ],
+      "raw_response": "We are given a grid:\n\nRow 0: G . .  \nRow 1: . . .  \nRow 2: . # S  \n\nCoordinates are (row, column), zero-indexed from top-left.\n\nStart: (2, 2)  \nGoal: (0, 0)\n\nMovements:\n- U: row - 1\n- D: row + 1\n- L: column - 1\n- R: column + 1\n\nWalls are marked with '#'. We must avoid walls and stay within grid bounds.\n\nGrid layout:\n\n- (0,0)=G, (0,1)=., (0,2)=.\n- (1,0)=., (1,1)=., (1,2)=.\n- (2,0)=., (2,1)=#, (2,2)=S\n\nSo the start is at (2,2), goal at (0,0).\n\nFrom (2,2):  \nCan't go L to (2,1) — that's a wall.  \nCan go U to (1,2) — open.  \nCan go L? (2,1) is wall → no.  \nCan go R? (2,3) → out of bounds → no.  \nSo only valid move: U to (1,2)\n\nFrom (1,2):  \nCan go U to (0,2) → open  \nCan go L to (1,1) → open  \nCan go D to (2,2) → already visited  \nCan go R → (1,3) → out of bounds  \n\nSo from (1,2), go U to (0,2)\n\nFrom (0,2):  \nCan go L to (0,1) → open  \nCan go U → row -1 → row -1 = -1 → invalid  \nCan go D → (1,2) → already visited  \nCan go R → (0,3) → invalid  \n\nSo go L to (0,1)\n\nFrom (0,1):  \nGo L to (0,0) → goal!  \n\nSo path:\n\n(2,2) → (1,2) → (0,2) → (0,1) → (0,0)\n\nMoves:\n\n- (2,2) to (1,2): U  \n- (1,2) to (0,2): U  \n- (0,2) to (0,1): L  \n- (0,1) to (0,0): L  \n\nSo sequence: U, U, L, L\n\nCheck if shorter?  \nIs there a path with fewer moves?\n\nManhattan distance from (2,2) to (0,0): |2-0| + |2-0| = 4 moves.  \nOur path has 4 moves → optimal.\n\nAny alternative?\n\nFrom (2,2): only U to (1,2) — no other options.\n\nFrom (1,2): U to (0,2), or L to (1,1)\n\nTry: (2,2) → (1,2) → (1,1) → (1,0) → (0,0)\n\nMoves:\n- U (2,2)→(1,2)\n- L (1,2)→(1,1)\n- L (1,1)→(1,0)\n- U (1,0)→(0,0)\n\nThat’s: U, L, L, U → still 4 moves.\n\nSame length.\n\nBut can we reach (0,0) in fewer than 4 moves? No — Manhattan distance is 4.\n\nSo any valid path must have 4 moves.\n\nNow, both paths have 4 moves.\n\nBut do we need to avoid walls?\n\n(1,1): open  \n(1,0): open  \n(0,0): goal\n\nSo path: U, L, L, U → moves: U, L, L, U\n\nBut in this path:  \n(2,2) → (1,2) → (1,1) → (1,0) → (0,0)\n\nAll valid.\n\nBut is (1,0) to (0,0) valid? Yes — U from (1,0) to (0,0)\n\nSo both paths are valid.\n\nBut which one is shortest? Both have same length.\n\nSo any path of 4 moves is shortest.\n\nBut we must go from (2,2) to (0,0) via valid cells.\n\nBut is there a path that avoids walls?\n\nYes.\n\nNow, which one is better? Both are valid.\n\nBut let’s check if (0,0) is accessible.\n\nYes — (0,0) is G — open.\n\nSo both paths work.\n\nBut let's pick one.\n\nFirst path: U, U, L, L → from (2,2) → (1,2) → (0,2) → (0,1) → (0,0)\n\nIs (0,2) to (0,1) to (0,0) valid? Yes.\n\nSecond path: U, L, L, U → (2,2) → (1,2) → (1,1) → (1,0) → (0,0)\n\nBoth valid.\n\nBut is there a wall at (1,1)? No — grid says row 2 has (2,1)=#, others open.\n\nRow 1: all dots → open.\n\nSo both are valid.\n\nBut the problem says \"shortest path\" — both have 4 moves.\n\nWe can choose either.\n\nBut let's verify if any path reaches goal in fewer than 4 moves? No — Manhattan distance is 4.\n\nSo answer is a 4-move sequence.\n\nWe must write one unbroken string.\n\nLet’s pick the first one: U, U, L, L → \"UULL\"\n\nBut does this path go through valid cells?\n\n- Start (2,2)\n- U → (1,2) → valid\n- U → (0,2) → valid\n- L → (0,1) → valid\n- L → (0,0) → goal → valid\n\nYes.\n\nIs there a path that avoids going to (0,2)? Yes, but same length.\n\nBut (0,2) to (0,1) to (0,0) is fine.\n\nBut note: (0,0) is G — it's a start? No — start is (2,2), goal is (0,0). So we can reach it.\n\nSo path \"UULL\" works.\n\nBut is there a path that goes down? No — start is at bottom row.\n\nOnly U moves possible from (2,2).\n\nSo must go up.\n\nSo yes.\n\nTherefore, a valid shortest path is: U, U, L, L\n\nSo:\n\n<path>UULL</path>\n\nBut wait — let's confirm coordinates.\n\n(2,2) → U → (1,2) → U → (0,2) → L → (0,1) → L → (0,0)\n\nYes.\n\nAny shorter? No.\n\nSo final answer:\n\n<path>UULL</path>",
+      "answer": "UULL",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 4,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 6,
+      "maze_seed": "10248275249040313130",
+      "attempt": 1,
+      "sample_seed": "1799712067",
+      "grid": [
+        "G..",
+        "...",
+        "S.."
+      ],
+      "raw_response": "Start: (2, 0)  \nGoal: (0, 0)\n\nGrid (row, col):\n\nRow 0: G . .  \nRow 1: . . .  \nRow 2: . S .  \n\nSo:\n\n- (0,0) = G → goal  \n- (0,1), (0,2) = open  \n- (1,0), (1,1), (1,2) = open  \n- (2,0) = start  \n- (2,1) = S → this is a wall? But S is likely a special cell. However, the problem says \"A dot is open and # is a wall.\" So S is not a wall — it's probably just a marker.\n\nBut in the grid:  \nRow 2: . S . → so (2,1) is S, not a wall.\n\nSo open cells: all except walls (only #). There are no # shown.\n\nThus, all cells are open.\n\nWe need to go from (2,0) to (0,0).\n\nCurrent position: (2,0)  \nGoal: (0,0)\n\nWe can move:\n\n- U: row -1 → to (1,0)  \n- D: row +1 → to (3,0) → invalid (only 3 rows: 0,1,2)  \n- L: col -1 → from (2,0) to (2,-1) → invalid  \n- R: col +1 → to (2, 1)\n\nSo from (2,0):\n\n- U → (1,0)  \n- R → (2,1)\n\n(2,1) is S — but not a wall → valid.\n\nNow from (1,0):  \nU → (0,0) → goal! ✅\n\nSo path:\n\n(2,0) → U → (1,0) → U → (0,0)\n\nThat’s 2 moves: U, U\n\nIs there a shorter path?  \nFrom (2,0):  \n- U → (1,0) → U → (0,0): 2 moves  \n- R → (2,1) → then?  \n  From (2,1):  \n  U → (1,1)  \n  U → (0,1)  \n  L → (0,0)? (0,1) to (0,0) → L  \n  So: (2,0) → R → U → U → L → (0,0): 4 moves → longer\n\nSo shortest is: U, U\n\nCheck:  \n(2,0) → U → (1,0) → U → (0,0) → goal ✅\n\nAll moves valid, within grid.\n\n<path>UU</path>",
+      "answer": "UU",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 6,
+      "maze_seed": "10248275249040313130",
+      "attempt": 2,
+      "sample_seed": "1422278459",
+      "grid": [
+        "G..",
+        "...",
+        "S.."
+      ],
+      "raw_response": "Start: (2, 0)  \nGoal: (0, 0)  \n\nGrid (rows from top to bottom, columns from left to right):\n\nRow 0: G . .  \nRow 1: . . .  \nRow 2: . S .  \n\nSo:\n\n- (0,0) = G → goal  \n- (0,1), (0,2) = .  \n- (1,0), (1,1), (1, 2) = .  \n- (2,0) = .  \n- (2,1) = S → start  \n\nWe need to go from (2,0) to (0,0).  \n\nValid moves: U (up), D (down), L (left), R (right).  \n\nFrom (2,0):  \n- U → (1,0) → valid  \n- D → (3,0) → out of bounds → invalid  \n- L → (2,-1) → invalid  \n- R → (2,1) → (2,1) is S → start → valid, but not a wall  \n\nBut (2,1) is labeled S — is that a wall? No, S is the start point. So (2,1) is the start, not a wall. So we can move to (2,1) from (2,0) via R.\n\nBut goal is (0,0).  \n\nWe need to go from (2,0) to (0,0).  \n\nPossible path:\n\n(2,0) → (1,0) → (0,0) → goal  \n\nIs (1,0) to (0,0) valid?  \n(0,0) is G → goal → open.  \n(1,0) is in row 1, col 0 → from grid, row 1: \"...\", so all are open.  \n\nSo:\n\n(2,0) → U → (1,0) → U → (0,0)  \n\nThat's two moves: U, U  \n\nCheck if any wall?  \nNo walls in the path.  \n\nIs there a shorter path?  \nFrom (2,0) to (0,0): row difference = 2, column difference = 0 → must take at least 2 moves (U twice).  \n\nSo yes, shortest path is 2 moves: U, U  \n\nBut wait: (2,0) to (1,0) to (0,0) → that's two U moves.  \n\nIs (1,0) accessible? Yes — row 1, col 0 → open.  \n\nSo path: U, U  \n\nBut start is (2,0), goal is (0,0).  \n\nSo moves:  \n- U from (2,0) to (1,0)  \n- U from (1,0) to (0,0)  \n\nSo path: \"UU\"\n\nBut wait — is (2,1) a wall? It says \"S..\" — S at (2,1). But S is start — only one S. So (2,1) is start? But start is (2,0).  \n\nThe grid says:\n\nRow 2: . S . → so (2,0) = ., (2,1) = S, (2,2) = .\n\nBut the start is (2,0). So (2,0) is open. (2,1) is S — is that the start? The problem says:\n\n\"Start (2,0)\" — so start is at (2,0). So (2,0) is the start.\n\nS is at (2,1) — so (2,1) is labeled S — but is that a wall? Probably not — S is just a marker.\n\nBut the problem says: \"A dot is open and # is a wall.\"\n\nSo only # is wall. S is not a wall — it's just a label.\n\nSo (2,1) is not a wall — it's just a cell with S.\n\nBut we are starting at (2,0), so we don't need to go through (2,1).\n\nSo path from (2,0) to (0,0):  \n(2,0) → U → (1,0) → U → (0,0)\n\nAll cells are open.\n\nNo walls.\n\nTotal moves: 2 U's.\n\nNo shorter path.\n\nSo path: \"UU\"\n\nBut let's confirm the grid:\n\nRow 0: G . . → (0,0)=G, (0,1)=., (0,2)=.  \nRow 1: . . . → (1,0)=., (1,1)=., (1,2)=.  \nRow 2: . S . → (2,0)=., (2,1)=S, (2,2)=.\n\nAll open except walls — no walls listed.\n\nSo yes.\n\nPath: U from (2,0) to (1,0), U from (1,0) to (0,0)\n\nFinal path: \"UU\"\n\n<path>UU</path>",
+      "answer": "UU",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 6,
+      "maze_seed": "10248275249040313130",
+      "attempt": 3,
+      "sample_seed": "1355316112",
+      "grid": [
+        "G..",
+        "...",
+        "S.."
+      ],
+      "raw_response": "Start: (2, 0)  \nGoal: (0, 0)  \n\nGrid (row, col):\n\nRow 0: G . .  \nRow 1: . . .  \nRow 2: . S .  \n\nSo:\n\n- (0,0) = G → goal  \n- (2,1) = S → start  \n\nWe need to go from (2,0) to (0,0).  \n\nBut (2,0) is empty? Let's check the grid:\n\nGiven:\nG..  \n...  \nS..\n\nSo:\n\nRow 0: G . .  \nRow 1: . . .  \nRow 2: S . .\n\nSo:\n\n- (0,0) = G → goal  \n- (2,0) = S → start? Wait — the start is given as (2,0), but row 2 is \"S..\" → so (2,0) is S → that's a start point.\n\nBut (2,0) is S — is S a wall? Probably not — S is likely a start point, not a wall.\n\nSo:\n\n- (2,0) = start  \n- (0,0) = goal  \n\nWe need to go from (2,0) to (0,0)\n\nAvailable moves: U (up), D (down), L (left), R (right)\n\nWalls: only # — no # shown → all dots and G/S are open.\n\nSo all cells are open except walls — no walls shown.\n\nSo path from (2,0) to (0,0):\n\n(2,0) → (1,0) → (0,0)\n\nMoves:\n\n- U from (2,0) to (1,0)  \n- U from (1,0) to (0,0)\n\nSo path: U, U\n\nCheck:  \n(2,0) → (1,0) → (0,0) → goal\n\nIs (1,0) open? Row 1: \"...\", so yes.\n\nIs (0,0) = G → goal → yes.\n\nNo walls.\n\nSo shortest path: two U moves.\n\n<PATH>UU</PATH>",
+      "answer": "UU",
+      "verdict": {
+        "status": "PASS",
+        "reason": "shortest_path",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "task_id": 1,
+      "maze_seed": "14518270754726676095",
+      "attempt": 2,
+      "sample_seed": "1682800271",
+      "grid": [
+        ".S.",
+        "##G",
+        "#.."
+      ],
+      "raw_response": "Start: (0, 1)  \nGoal: (1, 2)\n\nGrid:\nRow 0: . . S → positions (0,0)=., (0,1)=., (0,2)=S  \nRow 1: # # G → (1,0)=#, (1,1)=#, (1,2)=G  \nRow 2: # . . → (2,0)=#, (2,1)=., (2,2)=.\n\nNote: (0,1) is start. (1,2) is goal.\n\nFrom (0,1):\n- Can go D to (1,1) → but (1,1) is wall (#) → blocked.\n- Can go R to (0,2) → (0,2) is S → is a wall? Wait — S is a symbol. The grid says:\n\nGrid:\n.S.  \n##G  \n#..\n\nSo:\n- (0,0)=. → open  \n- (0,1)=S → is S, which is not a wall — but what is S?\n\nThe problem says: \"A dot is open and # is a wall.\"  \nIt doesn't say what S is. But in the grid:  \nRow 0: . S . → so (0,0)=., (0,1)=S, (0,2)=.\n\nBut S is not defined. However, in context, it might be a special point.\n\nBut the goal is (1,2)=G — which is a goal.\n\nAnd walls are #.\n\nSo likely:\n- . = open  \n- # = wall  \n- S and G = special points — but S might be a valid cell.\n\nWait: the grid is:\nRow 0: . S . → so (0,0)=., (0,1)=S, (0,2)=.\nRow 1: # # G → (1,0)=#, (1, 1)=#, (1,2)=G\nRow 2: # . . → (2,0)=#, (2,1)=., (2,2)=.\n\nNow, S is at (0,1). Is S a wall? The problem says \"A dot is open and # is a wall.\" So only # is wall. So S is not a wall — it's a valid cell.\n\nSo start is at (0,1) — which is S — valid.\n\nGoal is (1,2) — G — valid.\n\nNow, can we reach (1,2)?\n\nFrom (0,1):\n- U: row -1 → invalid (row < 0)\n- D: row 1 → (1,1) → which is # → wall → blocked\n- L: col -1 → invalid\n- R: col 2 → (0,2) → is '.' → open → valid\n\nSo from (0,1), can go R to (0,2)\n\n(0,2) is '.' → open\n\nFrom (0,2):\n- D to (1,2) → (1,2) is G → goal → valid\n\nSo path:\n(0,1) → R → (0,2) → D → (1,2)\n\nMoves: R, D\n\nCheck if shorter? Only two moves.\n\nAny other path?\n\nCan we go down from (0,1)? D to (1,1) → wall → no.\n\nLeft or up → invalid.\n\nSo only path is R then D.\n\nPath: R, D\n\n<path>RDR</path> → no, R then D → so \"RD\"\n\nWait — R then D → \"RD\"\n\nBut is there a way to go down from (0,2)? (1,2) is goal — so D from (0,2) reaches goal.\n\nSo yes.\n\nIs there a path via bottom?\n\nFrom (0,2) → D to (1,2) → goal → done.\n\nCan we go to (2,1) or (2,2)? Only if we go down from (0,2) to (1,2) — but (1,2) is goal.\n\nBut (0,2) → D → (1,2) → goal → valid.\n\nSo shortest path: R, D → two moves.\n\nNo shorter path.\n\nSo path: R, D\n\nBut let's confirm grid:\n\nRow 0: (0,0)=., (0,1)=S, (0,2)=.  \nRow 1: (1,0)=#, (1,1)=#, (1,2)=G  \nRow 2: (2,0)=#, (2,1)=., (2,2)=.\n\nSo (0,1) → R → (0,2) → D → (1,2)\n\nAll valid.\n\nNo walls.\n\nSo path is R, D.\n\n<path>RD</path>\n\nBut wait — start at (0,1), goal at (1,2)\n\n(0,1) to (0,2): R  \n(0,2) to (1,2): D\n\nYes.\n\nIs there a path via (2,1)? That would be longer.\n\nFor example:\n(0,1) → R → (0,2) → D → (1,2) → done.\n\nNo need to go to row 2.\n\nSo yes, shortest is RD.\n\n<path>RD</path>",
+      "answer": "Start: (0, 1)  \nGoal: (1, 2)\n\nGrid:\nRow 0: . . S → positions (0,0)=., (0,1)=., (0,2)=S  \nRow 1: # # G → (1,0)=#, (1,1)=#, (1,2)=G  \nRow 2: # . . → (2,0)=#, (2,1)=., (2,2)=.\n\nNote: (0,1) is start. (1,2) is goal.\n\nFrom (0,1):\n- Can go D to (1,1) → but (1,1) is wall (#) → blocked.\n- Can go R to (0,2) → (0,2) is S → is a wall? Wait — S is a symbol. The grid says:\n\nGrid:\n.S.  \n##G  \n#..\n\nSo:\n- (0,0)=. → open  \n- (0,1)=S → is S, which is not a wall — but what is S?\n\nThe problem says: \"A dot is open and # is a wall.\"  \nIt doesn't say what S is. But in the grid:  \nRow 0: . S . → so (0,0)=., (0,1)=S, (0,2)=.\n\nBut S is not defined. However, in context, it might be a special point.\n\nBut the goal is (1,2)=G — which is a goal.\n\nAnd walls are #.\n\nSo likely:\n- . = open  \n- # = wall  \n- S and G = special points — but S might be a valid cell.\n\nWait: the grid is:\nRow 0: . S . → so (0,0)=., (0,1)=S, (0,2)=.\nRow 1: # # G → (1,0)=#, (1, 1)=#, (1,2)=G\nRow 2: # . . → (2,0)=#, (2,1)=., (2,2)=.\n\nNow, S is at (0,1). Is S a wall? The problem says \"A dot is open and # is a wall.\" So only # is wall. So S is not a wall — it's a valid cell.\n\nSo start is at (0,1) — which is S — valid.\n\nGoal is (1,2) — G — valid.\n\nNow, can we reach (1,2)?\n\nFrom (0,1):\n- U: row -1 → invalid (row < 0)\n- D: row 1 → (1,1) → which is # → wall → blocked\n- L: col -1 → invalid\n- R: col 2 → (0,2) → is '.' → open → valid\n\nSo from (0,1), can go R to (0,2)\n\n(0,2) is '.' → open\n\nFrom (0,2):\n- D to (1,2) → (1,2) is G → goal → valid\n\nSo path:\n(0,1) → R → (0,2) → D → (1,2)\n\nMoves: R, D\n\nCheck if shorter? Only two moves.\n\nAny other path?\n\nCan we go down from (0,1)? D to (1,1) → wall → no.\n\nLeft or up → invalid.\n\nSo only path is R then D.\n\nPath: R, D\n\n<path>RDR</path> → no, R then D → so \"RD\"\n\nWait — R then D → \"RD\"\n\nBut is there a way to go down from (0,2)? (1,2) is goal — so D from (0,2) reaches goal.\n\nSo yes.\n\nIs there a path via bottom?\n\nFrom (0,2) → D to (1,2) → goal → done.\n\nCan we go to (2,1) or (2,2)? Only if we go down from (0,2) to (1,2) — but (1,2) is goal.\n\nBut (0,2) → D → (1,2) → goal → valid.\n\nSo shortest path: R, D → two moves.\n\nNo shorter path.\n\nSo path: R, D\n\nBut let's confirm grid:\n\nRow 0: (0,0)=., (0,1)=S, (0,2)=.  \nRow 1: (1,0)=#, (1,1)=#, (1,2)=G  \nRow 2: (2,0)=#, (2,1)=., (2,2)=.\n\nSo (0,1) → R → (0,2) → D → (1,2)\n\nAll valid.\n\nNo walls.\n\nSo path is R, D.\n\n<path>RD</path>\n\nBut wait — start at (0,1), goal at (1,2)\n\n(0,1) to (0,2): R  \n(0,2) to (1,2): D\n\nYes.\n\nIs there a path via (2,1)? That would be longer.\n\nFor example:\n(0,1) → R → (0,2) → D → (1,2) → done.\n\nNo need to go to row 2.\n\nSo yes, shortest is RD.\n\n<path>RD</path>",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "invalid_format",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 1,
+      "maze_seed": "14518270754726676095",
+      "attempt": 4,
+      "sample_seed": "1279128396",
+      "grid": [
+        ".S.",
+        "##G",
+        "#.."
+      ],
+      "raw_response": "Start: (0, 1)  \nGoal: (1, 2)\n\nGrid:\nRow 0: . . S → (0,0)=., (0,1)=., (0,2)=S  \nRow 1: # # G → (1,0)=#, (1,1)=#, (1,2)=G  \nRow 2: # . . → (2,0)=#, (2,1)=., (2,2)=.\n\nNote:  \n- (0,1) is start → open  \n- (0,2) is 'S' → open  \n- (1,2) is goal → open  \n- (1,0), (1,1) are walls → blocked  \n- (2,0) is wall → blocked  \n- (2,1), (2,2) are open\n\nFrom (0,1):  \n- Can go R to (0,2) → valid  \n- From (0,2): can go D to (1,2) → goal → valid  \n\nBut (1,2) is goal, and (1,1) and (1,0) are walls → no way to reach (1,2) from left or above?  \nWait: (1,2) is directly below (0,2).  \n(0,2) is open → yes  \n(1,2) is goal → yes  \nSo from (0,1) → R to (0,2) → D to (1, 2)\n\nMoves:  \n(0,1) → R → (0,2) → D → (1,2)\n\nIs there a shorter path?  \nOnly 2 moves: R, D → total 2 moves.\n\nAny other path?  \nCan we go down from (0,1)?  \n(1,1) is wall → blocked.  \nLeft? (0,0) → open → but then from (0,0) can go R to (0,1) → loop.  \nDown from (0,0)? (1,0) is wall → blocked.  \nSo (0,0) is dead end.\n\nSo only viable path: (0,1) → R → (0,2) → D → (1,2)\n\nPath: R, D\n\n<path>RDR</path> → wait, R then D → that's R, D → \"RD\"\n\nBut D from (0,2) to (1,2) → valid.\n\nSo path: R, D → \"RD\"\n\nBut is (0,2) accessible? Yes — it's a dot.\n\nIs (1,2) reachable? Yes — directly below (0,2).\n\nNo wall in between.\n\nSo path: R, D → \"RD\"\n\nBut wait — (0,1) to (0,2): R  \n(0,2) to (1,2): D → yes.\n\nNo shorter path — only two moves.\n\nNo alternative.\n\n<path>RD</path>",
+      "answer": "Start: (0, 1)  \nGoal: (1, 2)\n\nGrid:\nRow 0: . . S → (0,0)=., (0,1)=., (0,2)=S  \nRow 1: # # G → (1,0)=#, (1,1)=#, (1,2)=G  \nRow 2: # . . → (2,0)=#, (2,1)=., (2,2)=.\n\nNote:  \n- (0,1) is start → open  \n- (0,2) is 'S' → open  \n- (1,2) is goal → open  \n- (1,0), (1,1) are walls → blocked  \n- (2,0) is wall → blocked  \n- (2,1), (2,2) are open\n\nFrom (0,1):  \n- Can go R to (0,2) → valid  \n- From (0,2): can go D to (1,2) → goal → valid  \n\nBut (1,2) is goal, and (1,1) and (1,0) are walls → no way to reach (1,2) from left or above?  \nWait: (1,2) is directly below (0,2).  \n(0,2) is open → yes  \n(1,2) is goal → yes  \nSo from (0,1) → R to (0,2) → D to (1, 2)\n\nMoves:  \n(0,1) → R → (0,2) → D → (1,2)\n\nIs there a shorter path?  \nOnly 2 moves: R, D → total 2 moves.\n\nAny other path?  \nCan we go down from (0,1)?  \n(1,1) is wall → blocked.  \nLeft? (0,0) → open → but then from (0,0) can go R to (0,1) → loop.  \nDown from (0,0)? (1,0) is wall → blocked.  \nSo (0,0) is dead end.\n\nSo only viable path: (0,1) → R → (0,2) → D → (1,2)\n\nPath: R, D\n\n<path>RDR</path> → wait, R then D → that's R, D → \"RD\"\n\nBut D from (0,2) to (1,2) → valid.\n\nSo path: R, D → \"RD\"\n\nBut is (0,2) accessible? Yes — it's a dot.\n\nIs (1,2) reachable? Yes — directly below (0,2).\n\nNo wall in between.\n\nSo path: R, D → \"RD\"\n\nBut wait — (0,1) to (0,2): R  \n(0,2) to (1,2): D → yes.\n\nNo shorter path — only two moves.\n\nNo alternative.\n\n<path>RD</path>",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "invalid_format",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 3,
+      "maze_seed": "2815593071084396631",
+      "attempt": 2,
+      "sample_seed": "745325782",
+      "grid": [
+        ".#.",
+        "...",
+        "S.G"
+      ],
+      "raw_response": "We are given a grid:\n\n```\n.#.\n...\nS.G\n```\n\nCoordinates are (row, column), zero-indexed, top-left is (0,0).\n\nSo the grid is 3 rows × 3 columns:\n\nRow 0: . # .  \nRow 1: . . .  \nRow 2: S G ?\n\nBut wait — the last row says \"S.G\", so:\n\n- (2,0) = S (start)\n- (2,1) = G (goal)\n- (2,2) is implied but not labeled\n\nBut the grid is:\n\nRow 0: . # . → (0,0)=., (0,1)=#, (0,2)=.\nRow 1: . . . → all open\nRow 2: S G → (2,0)=S, (2,1)=G, (2,2)=? → likely open, but not labeled.\n\nSo the grid is:\n\n```\n(0,0)=.  (0,1)=#  (0, 2)=.\n(1,0)=.  (1,1)=.  (1,2)=.\n(2,0)=S  (2,1)=G  (2,2)=?\n```\n\nWe need a shortest path from (2,0) to (2,1).\n\nBut (2,0) to (2,1) is adjacent — right move.\n\nIs there a wall blocking? (2,1) is G — goal — so it's accessible.\n\nBut (0,1) is a wall — so we cannot go through (0,1).\n\nCan we go from (2,0) to (2,1)? Yes — directly right.\n\nBut is that allowed? (2,0) to (2,1): move R.\n\nBut is (2,1) reachable? Yes — it's the goal.\n\nSo the path is just one move: R.\n\nBut is there any obstacle?\n\n(2,0) is start — valid.\n\n(2,1) is goal — valid.\n\n(2,2) is not used.\n\nSo path: from (2,0) to (2,1) → R.\n\nNo walls in between.\n\nBut wait — is (2,0) to (2,1) blocked?\n\nNo — only (0,1) is a wall — row 0, column 1.\n\nSo no obstruction.\n\nTherefore, the shortest path is just one move: R.\n\nBut let's confirm: start at (2,0), goal at (2,1).\n\nWe can move directly right to (2,1).\n\nNo need to go up or down.\n\nSo path: R\n\nNow, is that valid?\n\nYes — all moves stay within grid.\n\n(2,0) → (2,1): valid.\n\nNo wall at (2,1) — it's the goal.\n\nSo yes.\n\nThus, the path is just \"R\".\n\n<path>R</path>",
+      "answer": "R",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "wrong_destination",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 4,
+      "maze_seed": "1907637773816345716",
+      "attempt": 4,
+      "sample_seed": "2133359072",
+      "grid": [
+        "...",
+        "G##",
+        "..S"
+      ],
+      "raw_response": "Start: (2, 2)  \nGoal: (1, 0)\n\nGrid (rows 0 to 2, columns 0 to 2):\n\nRow 0: . . .  \nRow 1: . . S  \nRow 2: . . #  \n\nSo:\n\n- (0,0) to (0,2): all dots → open  \n- (1,0), (1,1): dots → open  \n- (1,2): S → start? Wait — the grid says:\n\n\"Grid, from top row to bottom row:\n...\nG##\n..S\"\n\nLet’s parse carefully.\n\nIt says:\n\nRow 0: ... → probably \"...\" means three dots → . . .  \nRow 1: G## → G, #, #  \nRow 2: ..S → . , . , S\n\nBut the start is at (2,2), and goal is (1,0).\n\nSo coordinates: (row, column), zero-indexed.\n\nSo:\n\nRow 0: . . .  \nRow 1: G # #  \nRow  2: . . S\n\nSo:\n\n- (0,0): . → open  \n- (0,1): . → open  \n- (0,2): . → open  \n- (1,0): G → wall? G is a wall?  \nBut G and # are walls — so any character that is not '.' is a wall.\n\nSo:\n\n- (1,0): G → wall  \n- (1,1): # → wall  \n- (1,2): # → wall  \n- (2,0): . → open  \n- (2,1): . → open  \n- (2,2): S → start → but S is at (2,2), which is start\n\nGoal is (1,0) — but (1,0) is G → wall → cannot go there.\n\nBut goal is (1,0). That is a wall.\n\nThat can't be.\n\nWait — maybe the grid is:\n\n\"...\" → row 0: . . .  \n\"G##\" → row 1: G, #, #  \n\"..S\" → row 2: ., ., S\n\nSo:\n\n- (0,0): . → open  \n- (0,1): . → open  \n- (0,2): . → open  \n- (1,0): G → wall  \n- (1,1): # → wall  \n- (1,2): # → wall  \n- (2,0): . → open  \n- (2,1): . → open  \n- (2,2): S → start\n\nGoal: (1,0) — but (1,0) is G → wall → impossible to reach.\n\nBut the problem says: \"from start (2,2) to goal (1,0)\" — so goal is (1,0), which is G → wall.\n\nContradiction.\n\nUnless... is (1,0) meant to be S? But S is at (2,2).\n\nPerhaps the grid is misread.\n\nLet me re-read:\n\n\"Grid, from top row to bottom row:\n...\nG##\n..S\"\n\nSo:\n\nRow 0: ... → 3 dots → (0,0)=., (0,1)=., (0,2)=.  \nRow 1: G## → (1,0)=G, (1,1)=#, (1,2)=#  \nRow 2: ..S → (2,0)=., (2,1)=., (2,2)=S\n\nStart: (2,2) → S → valid  \nGoal: (1,0) → G → wall → cannot be reached.\n\nBut the problem says \"to goal (1,0)\" — must be a mistake?\n\nOr is (1,0) meant to be (0,0)? Or (2,0)?\n\nPerhaps the goal is (1,0), but it's not a wall — maybe G is not a wall?\n\nBut the problem says: \"A dot is open and # is a wall.\"\n\nSo only # is wall. G and S are not specified.\n\nBut G is not a dot or # — so it's not open.\n\nSo G is not open.\n\nTherefore (1,0) is G → not open → cannot reach.\n\nThus, impossible.\n\nBut the problem says \"find a shortest path\" — implies it exists.\n\nSo maybe I misread the grid.\n\nAnother possibility: the grid is:\n\nRow 0: . . .  \nRow 1: G # #  \nRow 2: . . S\n\nBut goal is (1,0) — wall.\n\nUnless the coordinates are (column, row)? But problem says: \"Coordinates are (row, column)\"\n\nSo (row, column)\n\nStart: (2,2) → row 2, col 2 → S → valid\n\nGoal: (1,0) → row 1, col 0 → G → wall → invalid\n\nSo no path.\n\nBut perhaps \"G\" is not a wall? The problem says \"A dot is open and # is a wall.\"\n\nSo only # is wall.\n\nG is not dot or # → not open → so it's a wall.\n\nThus, (1,0) is wall.\n\nNo path to (1,0).\n\nBut maybe goal is (0,0)? Or (2,0)?\n\nProblem says goal is (1,0).\n\nUnless typo.\n\nPerhaps the grid is:\n\n\"...\"\n\"##\"\n\"..S\"\n\nBut no — it says \"G##\" and \"..S\"\n\nAnother idea: maybe the grid is:\n\nRow 0: . . .  \nRow 1: G # #  \nRow 2: . . S\n\nSo (1,0) is G → wall.\n\nNo way to reach.\n\nPerhaps \"G\" is a goal? But goal is specified as (1,0).\n\nThe problem says: \"goal (1,0)\"\n\nSo must be at (1,0)\n\nBut (1,0) is G → wall.\n\nSo contradiction.\n\nUnless the grid is written in reverse?\n\n\"...\" → row 0  \n\"G##\" → row 1  \n\"..S\" → row 2\n\nYes.\n\nPerhaps the coordinates are (column, row)? But problem says: \"Coordinates are (row, column)\"\n\nSo no.\n\nPerhaps the start is (2,2), which is S — ok.\n\nGoal is (1,0) — wall.\n\nNo path.\n\nBut maybe I can reach (1,0) from elsewhere? No.\n\nUnless the grid has a mistake.\n\nPerhaps \"G\" is not a wall? But only # is wall.\n\nProblem says: \"A dot is open and # is a wall.\"\n\nSo G is not open, not wall — so it's not open → not traversable.\n\nSo (1,0) is not open.\n\nThus, no path.\n\nBut the problem asks to find a path — so likely I misread.\n\nAnother possibility: the grid is:\n\nRow 0: . . .  \nRow 1: . . #  \nRow 2: . . S\n\nBut it says \"G##\" and \"..S\"\n\n\"G##\" — G, #, # — so first cell is G.\n\nUnless G is a goal?\n\nBut goal is given as (1,0)\n\nPerhaps (1,0) is goal, and (1,0) is",
+      "answer": "Start: (2, 2)  \nGoal: (1, 0)\n\nGrid (rows 0 to 2, columns 0 to 2):\n\nRow 0: . . .  \nRow 1: . . S  \nRow 2: . . #  \n\nSo:\n\n- (0,0) to (0,2): all dots → open  \n- (1,0), (1,1): dots → open  \n- (1,2): S → start? Wait — the grid says:\n\n\"Grid, from top row to bottom row:\n...\nG##\n..S\"\n\nLet’s parse carefully.\n\nIt says:\n\nRow 0: ... → probably \"...\" means three dots → . . .  \nRow 1: G## → G, #, #  \nRow 2: ..S → . , . , S\n\nBut the start is at (2,2), and goal is (1,0).\n\nSo coordinates: (row, column), zero-indexed.\n\nSo:\n\nRow 0: . . .  \nRow 1: G # #  \nRow  2: . . S\n\nSo:\n\n- (0,0): . → open  \n- (0,1): . → open  \n- (0,2): . → open  \n- (1,0): G → wall? G is a wall?  \nBut G and # are walls — so any character that is not '.' is a wall.\n\nSo:\n\n- (1,0): G → wall  \n- (1,1): # → wall  \n- (1,2): # → wall  \n- (2,0): . → open  \n- (2,1): . → open  \n- (2,2): S → start → but S is at (2,2), which is start\n\nGoal is (1,0) — but (1,0) is G → wall → cannot go there.\n\nBut goal is (1,0). That is a wall.\n\nThat can't be.\n\nWait — maybe the grid is:\n\n\"...\" → row 0: . . .  \n\"G##\" → row 1: G, #, #  \n\"..S\" → row 2: ., ., S\n\nSo:\n\n- (0,0): . → open  \n- (0,1): . → open  \n- (0,2): . → open  \n- (1,0): G → wall  \n- (1,1): # → wall  \n- (1,2): # → wall  \n- (2,0): . → open  \n- (2,1): . → open  \n- (2,2): S → start\n\nGoal: (1,0) — but (1,0) is G → wall → impossible to reach.\n\nBut the problem says: \"from start (2,2) to goal (1,0)\" — so goal is (1,0), which is G → wall.\n\nContradiction.\n\nUnless... is (1,0) meant to be S? But S is at (2,2).\n\nPerhaps the grid is misread.\n\nLet me re-read:\n\n\"Grid, from top row to bottom row:\n...\nG##\n..S\"\n\nSo:\n\nRow 0: ... → 3 dots → (0,0)=., (0,1)=., (0,2)=.  \nRow 1: G## → (1,0)=G, (1,1)=#, (1,2)=#  \nRow 2: ..S → (2,0)=., (2,1)=., (2,2)=S\n\nStart: (2,2) → S → valid  \nGoal: (1,0) → G → wall → cannot be reached.\n\nBut the problem says \"to goal (1,0)\" — must be a mistake?\n\nOr is (1,0) meant to be (0,0)? Or (2,0)?\n\nPerhaps the goal is (1,0), but it's not a wall — maybe G is not a wall?\n\nBut the problem says: \"A dot is open and # is a wall.\"\n\nSo only # is wall. G and S are not specified.\n\nBut G is not a dot or # — so it's not open.\n\nSo G is not open.\n\nTherefore (1,0) is G → not open → cannot reach.\n\nThus, impossible.\n\nBut the problem says \"find a shortest path\" — implies it exists.\n\nSo maybe I misread the grid.\n\nAnother possibility: the grid is:\n\nRow 0: . . .  \nRow 1: G # #  \nRow 2: . . S\n\nBut goal is (1,0) — wall.\n\nUnless the coordinates are (column, row)? But problem says: \"Coordinates are (row, column)\"\n\nSo (row, column)\n\nStart: (2,2) → row 2, col 2 → S → valid\n\nGoal: (1,0) → row 1, col 0 → G → wall → invalid\n\nSo no path.\n\nBut perhaps \"G\" is not a wall? The problem says \"A dot is open and # is a wall.\"\n\nSo only # is wall.\n\nG is not dot or # → not open → so it's a wall.\n\nThus, (1,0) is wall.\n\nNo path to (1,0).\n\nBut maybe goal is (0,0)? Or (2,0)?\n\nProblem says goal is (1,0).\n\nUnless typo.\n\nPerhaps the grid is:\n\n\"...\"\n\"##\"\n\"..S\"\n\nBut no — it says \"G##\" and \"..S\"\n\nAnother idea: maybe the grid is:\n\nRow 0: . . .  \nRow 1: G # #  \nRow 2: . . S\n\nSo (1,0) is G → wall.\n\nNo way to reach.\n\nPerhaps \"G\" is a goal? But goal is specified as (1,0).\n\nThe problem says: \"goal (1,0)\"\n\nSo must be at (1,0)\n\nBut (1,0) is G → wall.\n\nSo contradiction.\n\nUnless the grid is written in reverse?\n\n\"...\" → row 0  \n\"G##\" → row 1  \n\"..S\" → row 2\n\nYes.\n\nPerhaps the coordinates are (column, row)? But problem says: \"Coordinates are (row, column)\"\n\nSo no.\n\nPerhaps the start is (2,2), which is S — ok.\n\nGoal is (1,0) — wall.\n\nNo path.\n\nBut maybe I can reach (1,0) from elsewhere? No.\n\nUnless the grid has a mistake.\n\nPerhaps \"G\" is not a wall? But only # is wall.\n\nProblem says: \"A dot is open and # is a wall.\"\n\nSo G is not open, not wall — so it's not open → not traversable.\n\nSo (1,0) is not open.\n\nThus, no path.\n\nBut the problem asks to find a path — so likely I misread.\n\nAnother possibility: the grid is:\n\nRow 0: . . .  \nRow 1: . . #  \nRow 2: . . S\n\nBut it says \"G##\" and \"..S\"\n\n\"G##\" — G, #, # — so first cell is G.\n\nUnless G is a goal?\n\nBut goal is given as (1,0)\n\nPerhaps (1,0) is goal, and (1,0) is",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "invalid_format",
+        "shortest_steps": 3,
+        "invalid_step": null
+      }
+    },
+    {
+      "task_id": 6,
+      "maze_seed": "10248275249040313130",
+      "attempt": 4,
+      "sample_seed": "1694236303",
+      "grid": [
+        "G..",
+        "...",
+        "S.."
+      ],
+      "raw_response": "Start: (2, 0)  \nGoal: (0, 0)  \n\nGrid (rows from top to bottom, columns from left to right):\n\nRow 0: G . .  \nRow 1: . . .  \nRow 2: . . S  \n\nSo:\n\n- (0,0) = G → goal  \n- (0,1), (0,2) = .  \n- (1,0), (1,1), (1, 2) = .  \n- (2,0), (2,1) = .  \n- (2,2) = S → start  \n\nStart is at (2,2), goal is at (0,0).  \n\nWe need to go from (2,2) to (0,0) via open cells (dots), avoiding walls.  \n\nFrom (2,2):  \n- U → (1,2) → open  \n- D → (3,2) → out of bounds → invalid  \n- L → (2,1) → open  \n- R → (2,3) → out of bounds → invalid  \n\nSo valid moves: U, L  \n\nFrom (2,1):  \n- U → (1,1) → open  \n- L → (2,0) → open  \n- D → (3,0) → invalid  \n- R → (2,2) → already came from  \n\nFrom (2,0):  \n- U → (1,0) → open  \n- L → (2,-1) → invalid  \n- D → (3,0) → invalid  \n- R → (2,1) → already visited  \n\nFrom (1,0):  \n- U → (0,0) → goal → valid  \n- D → (2,0) → already visited  \n- L → invalid  \n- R → (1,1) → open  \n\nSo path:  \n(2,2) → (2,1) → (2,0) → (1,0) → (0,0)\n\nMoves:  \n(2,2) to (2,1): L  \n(2,1) to (2,0): L  \n(2,0) to (1,0): U  \n(1,0) to (0,0): U  \n\nSo sequence: L, L, U, U → \"LLUU\"\n\nBut wait — is there a shorter path?\n\nManhattan distance from (2,2) to (0,0): |2-0| + |2-0| = 4  \nSo shortest possible path has 4 moves.\n\nOur path has 4 moves: L, L, U, U → 4 moves → valid.\n\nCan we do it in 4 moves? Yes.\n\nIs there a path with only 4 moves?\n\nTry:  \n(2,2) → (1,2) → (0,2) → (0,1) → (0,0):  \n- (1,2) → (0,2): U → valid  \n- (0,2) → (0,1): L → valid  \n- (0,1) → (0,0): L → valid  \nMoves: U, L, L → only 3 moves? No — from (2,2) to (1,2): U → 1  \n(1,2) to (0,2): U → 2  \n(0,2) to (0,1): L → 3  \n(0,1) to (0,0): L → 4 → total 4 moves → \"UUL L\" → \"UULL\"\n\nSo path: U, U, L, L → \"UULL\"\n\nCheck if all cells are open:\n\n(2,2) → start → S → valid  \n(1,2): row 1, col 2 → row 1: \"...\", so yes → open  \n(0,2): row 0: \"G..\" → so (0,2) is open → yes  \n(0,1): open → yes  \n(0,0): goal → yes\n\nAll valid.\n\nIs this shorter? Same length — 4 moves.\n\nBut both are 4 moves — same length.\n\nWhich one is valid?\n\nBoth paths have 4 moves — both are shortest.\n\nBut we must go from (2,2) to (0,0).\n\nNow, is (1,2) accessible? Row 1: \"...\" → yes  \n(0,2): \"G..\" → yes\n\nSo \"UULL\" is valid.\n\nBut does it go through valid cells?\n\n(2,2) → U → (1,2) → valid  \n(1,2) → U → (0,2) → valid  \n(0,2) → L → (0,1) → valid  \n(0,1) → L → (0,0) → goal → valid\n\nYes.\n\nAnother path: (2,2) → (1,2) → (1,1) → (1,0) → (0,0):  \nMoves: U, L, L, U → \"ULLU\" → 4 moves  \nCheck:  \n(1,1): row 1 → open → yes  \n(1,0): open → yes  \n(0,0): goal → yes  \nAll valid → \"ULLU\"\n\nAnother: (2,2) → (2,1) → (1,1) → (0,1) → (0,0):  \nL, U, U, L → \"LUUL\" → 4 moves → valid\n\nSo multiple 4-move paths.\n\nBut the problem says: \"a shortest path\" — any one shortest path is fine.\n\nWe just need one.\n\nPick one that is clear and valid.\n\nLet’s pick: (2,2) → (1,2) → (0,2) → (0,1) → (0,0): U, U, L, L → \"UULL\"\n\nBut (0,0) is goal — yes.\n\nBut in row 0: \"G..\" → so (0,0) is G, which is goal — fine.\n\nAll moves are valid.\n\nSo path: UULL\n\nBut is (0,2) accessible? Yes — row 0: G.. → positions: (0,0)=G, (0,1)=., (0,2)=.\n\nYes.\n\nSo final path: UULL\n\nBut wait — start is at (2,2), not (2,0) — the problem says:\n\n\"Find a shortest path from start (2, 0) to goal (0, 0)\"\n\nWait — this is critical.\n\nThe user wrote: \"from start (2, 0) to goal (0, 0)\"\n\nBut in the grid:\n\nRow 2: \". . S\" → so (2,2)=S\n\nBut start is (2,0)? That contradicts.\n\nLet me re-read.\n\n\"Grid, from top row to bottom row:\nG..\n...\nS..\"\n\nSo:\n\nRow 0: G . .  \nRow 1: . . .  \nRow 2: . . S  \n\nSo (2,2) = S → start?\n\nBut user says: \"from start (2, 0)\"\n\nThat must be a mistake.\n\n(2,",
+      "answer": "Start: (2, 0)  \nGoal: (0, 0)  \n\nGrid (rows from top to bottom, columns from left to right):\n\nRow 0: G . .  \nRow 1: . . .  \nRow 2: . . S  \n\nSo:\n\n- (0,0) = G → goal  \n- (0,1), (0,2) = .  \n- (1,0), (1,1), (1, 2) = .  \n- (2,0), (2,1) = .  \n- (2,2) = S → start  \n\nStart is at (2,2), goal is at (0,0).  \n\nWe need to go from (2,2) to (0,0) via open cells (dots), avoiding walls.  \n\nFrom (2,2):  \n- U → (1,2) → open  \n- D → (3,2) → out of bounds → invalid  \n- L → (2,1) → open  \n- R → (2,3) → out of bounds → invalid  \n\nSo valid moves: U, L  \n\nFrom (2,1):  \n- U → (1,1) → open  \n- L → (2,0) → open  \n- D → (3,0) → invalid  \n- R → (2,2) → already came from  \n\nFrom (2,0):  \n- U → (1,0) → open  \n- L → (2,-1) → invalid  \n- D → (3,0) → invalid  \n- R → (2,1) → already visited  \n\nFrom (1,0):  \n- U → (0,0) → goal → valid  \n- D → (2,0) → already visited  \n- L → invalid  \n- R → (1,1) → open  \n\nSo path:  \n(2,2) → (2,1) → (2,0) → (1,0) → (0,0)\n\nMoves:  \n(2,2) to (2,1): L  \n(2,1) to (2,0): L  \n(2,0) to (1,0): U  \n(1,0) to (0,0): U  \n\nSo sequence: L, L, U, U → \"LLUU\"\n\nBut wait — is there a shorter path?\n\nManhattan distance from (2,2) to (0,0): |2-0| + |2-0| = 4  \nSo shortest possible path has 4 moves.\n\nOur path has 4 moves: L, L, U, U → 4 moves → valid.\n\nCan we do it in 4 moves? Yes.\n\nIs there a path with only 4 moves?\n\nTry:  \n(2,2) → (1,2) → (0,2) → (0,1) → (0,0):  \n- (1,2) → (0,2): U → valid  \n- (0,2) → (0,1): L → valid  \n- (0,1) → (0,0): L → valid  \nMoves: U, L, L → only 3 moves? No — from (2,2) to (1,2): U → 1  \n(1,2) to (0,2): U → 2  \n(0,2) to (0,1): L → 3  \n(0,1) to (0,0): L → 4 → total 4 moves → \"UUL L\" → \"UULL\"\n\nSo path: U, U, L, L → \"UULL\"\n\nCheck if all cells are open:\n\n(2,2) → start → S → valid  \n(1,2): row 1, col 2 → row 1: \"...\", so yes → open  \n(0,2): row 0: \"G..\" → so (0,2) is open → yes  \n(0,1): open → yes  \n(0,0): goal → yes\n\nAll valid.\n\nIs this shorter? Same length — 4 moves.\n\nBut both are 4 moves — same length.\n\nWhich one is valid?\n\nBoth paths have 4 moves — both are shortest.\n\nBut we must go from (2,2) to (0,0).\n\nNow, is (1,2) accessible? Row 1: \"...\" → yes  \n(0,2): \"G..\" → yes\n\nSo \"UULL\" is valid.\n\nBut does it go through valid cells?\n\n(2,2) → U → (1,2) → valid  \n(1,2) → U → (0,2) → valid  \n(0,2) → L → (0,1) → valid  \n(0,1) → L → (0,0) → goal → valid\n\nYes.\n\nAnother path: (2,2) → (1,2) → (1,1) → (1,0) → (0,0):  \nMoves: U, L, L, U → \"ULLU\" → 4 moves  \nCheck:  \n(1,1): row 1 → open → yes  \n(1,0): open → yes  \n(0,0): goal → yes  \nAll valid → \"ULLU\"\n\nAnother: (2,2) → (2,1) → (1,1) → (0,1) → (0,0):  \nL, U, U, L → \"LUUL\" → 4 moves → valid\n\nSo multiple 4-move paths.\n\nBut the problem says: \"a shortest path\" — any one shortest path is fine.\n\nWe just need one.\n\nPick one that is clear and valid.\n\nLet’s pick: (2,2) → (1,2) → (0,2) → (0,1) → (0,0): U, U, L, L → \"UULL\"\n\nBut (0,0) is goal — yes.\n\nBut in row 0: \"G..\" → so (0,0) is G, which is goal — fine.\n\nAll moves are valid.\n\nSo path: UULL\n\nBut is (0,2) accessible? Yes — row 0: G.. → positions: (0,0)=G, (0,1)=., (0,2)=.\n\nYes.\n\nSo final path: UULL\n\nBut wait — start is at (2,2), not (2,0) — the problem says:\n\n\"Find a shortest path from start (2, 0) to goal (0, 0)\"\n\nWait — this is critical.\n\nThe user wrote: \"from start (2, 0) to goal (0, 0)\"\n\nBut in the grid:\n\nRow 2: \". . S\" → so (2,2)=S\n\nBut start is (2,0)? That contradicts.\n\nLet me re-read.\n\n\"Grid, from top row to bottom row:\nG..\n...\nS..\"\n\nSo:\n\nRow 0: G . .  \nRow 1: . . .  \nRow 2: . . S  \n\nSo (2,2) = S → start?\n\nBut user says: \"from start (2, 0)\"\n\nThat must be a mistake.\n\n(2,",
+      "verdict": {
+        "status": "FAIL",
+        "reason": "invalid_format",
+        "shortest_steps": 2,
+        "invalid_step": null
+      }
+    }
+  ]
+}
